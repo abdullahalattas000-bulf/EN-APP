@@ -1,0 +1,55 @@
+import { DarkTheme, Stack, ThemeProvider } from 'expo-router';
+import * as SplashScreen from 'expo-splash-screen';
+import { StatusBar } from 'expo-status-bar';
+import { useEffect } from 'react';
+import { View } from 'react-native';
+import { SafeAreaProvider } from 'react-native-safe-area-context';
+
+import { BottomNav } from '@/components/bottom-nav';
+import { Colors } from '@/constants/theme';
+import { loadStore, useStoreLoaded } from '@/lib/store';
+
+SplashScreen.preventAutoHideAsync().catch(() => {});
+
+const theme = {
+  ...DarkTheme,
+  colors: { ...DarkTheme.colors, background: Colors.bg, card: Colors.bg, text: Colors.text, border: Colors.bg, primary: Colors.primary },
+};
+
+export default function RootLayout() {
+  const loaded = useStoreLoaded();
+
+  useEffect(() => {
+    loadStore().finally(() => SplashScreen.hideAsync().catch(() => {}));
+  }, []);
+
+  if (!loaded) return null;
+
+  return (
+    <SafeAreaProvider>
+      <ThemeProvider value={theme}>
+        <StatusBar style="light" />
+        <View style={{ flex: 1, backgroundColor: Colors.bg }}>
+          <Stack
+            screenOptions={{
+              headerStyle: { backgroundColor: Colors.bg },
+              headerTintColor: Colors.text,
+              headerTitleAlign: 'center',
+              headerTitleStyle: { fontWeight: '800' },
+              headerShadowVisible: false,
+              contentStyle: { backgroundColor: Colors.bg },
+              animation: 'fade',
+            }}>
+            <Stack.Screen name="index" options={{ headerShown: false }} />
+            <Stack.Screen name="placement/index" options={{ title: 'اختبار تحديد المستوى' }} />
+            <Stack.Screen name="reading/index" options={{ headerShown: false }} />
+            <Stack.Screen name="reading/[id]" options={{ title: 'القراءة' }} />
+            <Stack.Screen name="reading/paste" options={{ title: 'الصق نصك' }} />
+            <Stack.Screen name="lists/index" options={{ headerShown: false }} />
+          </Stack>
+          <BottomNav />
+        </View>
+      </ThemeProvider>
+    </SafeAreaProvider>
+  );
+}
