@@ -20,7 +20,12 @@ interface Props {
   onClose: () => void;
 }
 
-export function useTranslation(text: string, kind: 'word' | 'sentence', enabled: boolean, opts: Parameters<typeof translate>[2]) {
+export function useTranslation(
+  text: string,
+  kind: 'word' | 'sentence',
+  enabled: boolean,
+  opts: Parameters<typeof translate>[2],
+) {
   const [value, setValue] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
@@ -84,63 +89,65 @@ export function WordSheet({ visible, word, sentence, sentenceAr, glossary, sourc
 
   return (
     <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose}>
-      <Pressable style={styles.backdrop} onPress={onClose} accessibilityLabel="إغلاق" />
-      <View style={styles.sheet}>
-        <View style={styles.sheetInner}>
-          <Row style={{ justifyContent: 'space-between' }}>
-            <Row>
-              <EText style={styles.word}>{word}</EText>
-              <Button small variant="light" title="🔊 اسمع" onPress={() => speak(word)} />
+      <View style={styles.root}>
+        <Pressable style={styles.backdrop} onPress={onClose} accessibilityLabel="إغلاق" />
+        <View style={styles.sheet}>
+          <View style={styles.sheetInner}>
+            <Row style={{ justifyContent: 'space-between' }}>
+              <Row>
+                <EText style={styles.word}>{word}</EText>
+                <Button small variant="light" title="🔊 اسمع" onPress={() => speak(word)} />
+              </Row>
+              <Button small variant="ghost" title="إغلاق" onPress={onClose} />
             </Row>
-            <Button small variant="ghost" title="إغلاق" onPress={onClose} />
-          </Row>
 
-          <View style={[styles.box, styles.wordBox]}>
-            {wordTr.loading ? <ActivityIndicator color={Palette.ink} /> : null}
-            {wordTr.value ? <AText style={styles.translation}>{wordTr.value}</AText> : null}
-            {wordTr.error ? <AText style={[styles.error, { color: Palette.ink }]}>{wordTr.error}</AText> : null}
+            <View style={[styles.box, styles.wordBox]}>
+              {wordTr.loading ? <ActivityIndicator color={Palette.ink} /> : null}
+              {wordTr.value ? <AText style={styles.translation}>{wordTr.value}</AText> : null}
+              {wordTr.error ? <AText style={[styles.error, { color: Palette.ink }]}>{wordTr.error}</AText> : null}
+            </View>
+
+            <View style={styles.box}>
+              <EText style={styles.sentence}>{sentence}</EText>
+              <Row>
+                <Button small variant="ghost" title="🔊 اسمع الجملة" onPress={() => speak(sentence, { rate: 0.85 })} />
+                {!showSentence ? (
+                  <Button small variant="primary" title="ترجمة الجملة" onPress={() => setShowSentence(true)} />
+                ) : null}
+              </Row>
+              {showSentence && sentenceTr.loading ? <ActivityIndicator color={Colors.primary} /> : null}
+              {showSentence && sentenceTr.value ? <AText>{sentenceTr.value}</AText> : null}
+              {showSentence && sentenceTr.error ? <AText style={styles.error}>{sentenceTr.error}</AText> : null}
+            </View>
+
+            <AText style={styles.label}>أضف إلى قائمة:</AText>
+            <Row>
+              {lists.map((l) => (
+                <Chip key={l.id} label={l.name} selected={l.id === listId} onPress={() => setListId(l.id)} />
+              ))}
+              <Chip label="+ قائمة جديدة" onPress={() => setCreating((c) => !c)} />
+            </Row>
+            {creating ? (
+              <Row>
+                <TextInput
+                  value={newListName}
+                  onChangeText={setNewListName}
+                  placeholder="اسم القائمة"
+                  style={styles.input}
+                  onSubmitEditing={onCreateList}
+                  autoFocus
+                />
+                <Button small title="إنشاء" onPress={onCreateList} disabled={!newListName.trim()} />
+              </Row>
+            ) : null}
+
+            <Button
+              title={alreadyIn ? '✓ محفوظة في هذي القائمة' : 'أضف لقائمتي'}
+              onPress={onAdd}
+              disabled={!!alreadyIn || !wordTr.value}
+              variant={alreadyIn ? 'secondary' : 'primary'}
+            />
           </View>
-
-          <View style={styles.box}>
-            <EText style={styles.sentence}>{sentence}</EText>
-            <Row>
-              <Button small variant="ghost" title="🔊 اسمع الجملة" onPress={() => speak(sentence, { rate: 0.85 })} />
-              {!showSentence ? (
-                <Button small variant="primary" title="ترجمة الجملة" onPress={() => setShowSentence(true)} />
-              ) : null}
-            </Row>
-            {showSentence && sentenceTr.loading ? <ActivityIndicator color={Colors.primary} /> : null}
-            {showSentence && sentenceTr.value ? <AText>{sentenceTr.value}</AText> : null}
-            {showSentence && sentenceTr.error ? <AText style={styles.error}>{sentenceTr.error}</AText> : null}
-          </View>
-
-          <AText style={styles.label}>أضف إلى قائمة:</AText>
-          <Row>
-            {lists.map((l) => (
-              <Chip key={l.id} label={l.name} selected={l.id === listId} onPress={() => setListId(l.id)} />
-            ))}
-            <Chip label="+ قائمة جديدة" onPress={() => setCreating((c) => !c)} />
-          </Row>
-          {creating ? (
-            <Row>
-              <TextInput
-                value={newListName}
-                onChangeText={setNewListName}
-                placeholder="اسم القائمة"
-                style={styles.input}
-                onSubmitEditing={onCreateList}
-                autoFocus
-              />
-              <Button small title="إنشاء" onPress={onCreateList} disabled={!newListName.trim()} />
-            </Row>
-          ) : null}
-
-          <Button
-            title={alreadyIn ? '✓ محفوظة في هذي القائمة' : 'أضف لقائمتي'}
-            onPress={onAdd}
-            disabled={!!alreadyIn || !wordTr.value}
-            variant={alreadyIn ? 'secondary' : 'primary'}
-          />
         </View>
       </View>
     </Modal>
@@ -148,7 +155,15 @@ export function WordSheet({ visible, word, sentence, sentenceAr, glossary, sourc
 }
 
 const styles = StyleSheet.create({
-  backdrop: { flex: 1, backgroundColor: 'rgba(0,0,0,0.6)' },
+  root: { flex: 1, justifyContent: 'flex-end' },
+  backdrop: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    bottom: 0,
+    backgroundColor: 'rgba(0,0,0,0.6)',
+  },
   sheet: {
     backgroundColor: Colors.card,
     borderTopLeftRadius: 32,
@@ -156,10 +171,24 @@ const styles = StyleSheet.create({
     borderTopWidth: 1,
     borderColor: Palette.line,
     paddingBottom: Spacing.xl,
+    width: '100%',
+    maxWidth: MaxContentWidth + 40,
+    alignSelf: 'center',
   },
-  sheetInner: { width: '100%', maxWidth: MaxContentWidth, alignSelf: 'center', padding: Spacing.lg, gap: Spacing.md },
+  sheetInner: {
+    width: '100%',
+    maxWidth: MaxContentWidth,
+    alignSelf: 'center',
+    padding: Spacing.lg,
+    gap: Spacing.md,
+  },
   word: { fontSize: 26, fontWeight: '700' },
-  box: { backgroundColor: Palette.surface2, borderRadius: Radius.md, padding: Spacing.md, gap: Spacing.sm },
+  box: {
+    backgroundColor: Palette.surface2,
+    borderRadius: Radius.md,
+    padding: Spacing.md,
+    gap: Spacing.sm,
+  },
   wordBox: { backgroundColor: Palette.yellow },
   translation: { fontSize: 22, fontWeight: '800', color: Palette.ink },
   sentence: { fontSize: 16, lineHeight: 26 },
