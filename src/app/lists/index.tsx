@@ -1,3 +1,4 @@
+import { router } from 'expo-router';
 import { useState } from 'react';
 import { StyleSheet, TextInput, View } from 'react-native';
 
@@ -93,6 +94,13 @@ export default function Lists() {
           </Row>
         ) : null}
       </Row>
+
+      {listWords.length > 0 ? (
+        <Button
+          title={`🃏 راجع «${current.name}» كفلاش كاردز`}
+          onPress={() => router.push({ pathname: '/cards/review', params: { list: current.id } })}
+        />
+      ) : null}
 
       {listWords.length === 0 ? (
         <AText style={styles.muted}>القائمة فاضية. افتح نص قراءة واضغط على أي كلمة وأضفها هنا.</AText>

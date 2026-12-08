@@ -7,12 +7,13 @@ import { Palette, Radius, Spacing } from '@/constants/theme';
 const ITEMS: { href: Href; path: string; label: string; icon: string }[] = [
   { href: '/', path: '/', label: 'الرئيسية', icon: '🏠' },
   { href: '/reading', path: '/reading', label: 'القراءة', icon: '📖' },
+  { href: '/cards', path: '/cards', label: 'الكاردز', icon: '🃏' },
   { href: '/lists', path: '/lists', label: 'قوائمي', icon: '🗂️' },
   { href: '/placement', path: '/placement', label: 'مستواي', icon: '🎯' },
 ];
 
 /** Screens that show the floating nav (the placement test hides it so it never covers answers). */
-export const NAV_PATHS = ['/', '/reading', '/lists'];
+export const NAV_PATHS = ['/', '/reading', '/cards', '/lists'];
 
 /** Floating rounded bottom navigation bar. */
 export function BottomNav() {
