@@ -1,6 +1,6 @@
 import { router } from 'expo-router';
-import { useMemo, useState } from 'react';
-import { ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { useMemo, useRef, useState } from 'react';
+import { ScrollView, StyleSheet, Text, TextInput, View, type ScrollViewInstance } from 'react-native';
 
 import { AText, Button, Card, Chip, EText, LevelBadge, Row, Screen } from '@/components/ui';
 import { WRITING_PROMPTS, type WritingPrompt } from '@/content/writing-prompts';
@@ -30,6 +30,7 @@ export default function FreeWriting() {
   const [review, setReview] = useState<WritingReview | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
+  const scrollRef = useRef<ScrollViewInstance>(null);
 
   const prompts = WRITING_PROMPTS.filter((p) => p.level === level);
   const topic = prompt ? prompt.topic : ownTopic.trim();
@@ -59,7 +60,9 @@ export default function FreeWriting() {
             <Chip key={l} label={l === userLevel ? `${l} ★` : l} selected={l === level} onPress={() => setLevel(l)} />
           ))}
         </ScrollView>
-        {prompts.length === 0 ? <AText style={styles.muted}>ما فيه مواضيع لهذا المستوى بعد. اكتب موضوع من عندك تحت.</AText> : null}
+        {prompts.length === 0 ? (
+          <AText style={styles.muted}>ما فيه مواضيع لهذا المستوى بعد. اكتب موضوع من عندك تحت.</AText>
+        ) : null}
         {prompts.map((p) => (
           <Card key={p.id} color={Palette.surface2}>
             <Row style={{ justifyContent: 'space-between' }}>
@@ -91,7 +94,7 @@ export default function FreeWriting() {
   }
 
   return (
-    <Screen>
+    <Screen key="editor" scrollRef={scrollRef}>
       <Card color={Palette.coral}>
         <AText style={[styles.topicAr, { color: Palette.ink }]}>{prompt?.topicAr ?? 'موضوعك'}</AText>
         <EText style={[styles.topicEn, { color: Palette.ink }]}>{topic}</EText>
@@ -121,7 +124,8 @@ export default function FreeWriting() {
       />
       <Row style={{ justifyContent: 'space-between' }}>
         <AText style={styles.muted}>
-          {n} كلمة{prompt ? ` · المطلوب ${prompt.words[0]}–${prompt.words[1]}` : ''}
+          {n} كلمة
+          {prompt ? ` · المطلوب ${prompt.words[0]}–${prompt.words[1]}` : ''}
         </AText>
         <Button
           small
@@ -144,14 +148,29 @@ export default function FreeWriting() {
       )}
       {error ? <AText style={{ color: Palette.coral }}>{error}</AText> : null}
 
-      {review ? <ReviewView text={text} review={review} /> : null}
+      {review ? (
+        <View
+          onLayout={(e) => {
+            const y = e.nativeEvent.layout.y - Spacing.lg;
+            setTimeout(() => scrollRef.current?.scrollTo({ y, animated: true }), 150);
+          }}>
+          <ReviewView text={text} review={review} />
+        </View>
+      ) : null}
     </Screen>
   );
 }
 
 function ReviewView({ text, review }: { text: string; review: WritingReview }) {
   // Highlight each issue's "original" text inside the learner's writing.
-  const parts = useMemo(() => highlight(text, review.issues.map((i) => i.original)), [text, review]);
+  const parts = useMemo(
+    () =>
+      highlight(
+        text,
+        review.issues.map((i) => i.original),
+      ),
+    [text, review],
+  );
   return (
     <>
       <Card color={Palette.purple} style={{ alignItems: 'center' }}>
@@ -165,7 +184,12 @@ function ReviewView({ text, review }: { text: string; review: WritingReview }) {
         <Text style={styles.marked}>
           {parts.map((p, i) =>
             p.issue >= 0 ? (
-              <Text key={i} style={{ backgroundColor: ISSUE[review.issues[p.issue].type].color, color: Palette.ink }}>
+              <Text
+                key={i}
+                style={{
+                  backgroundColor: ISSUE[review.issues[p.issue].type].color,
+                  color: Palette.ink,
+                }}>
                 {p.text}
               </Text>
             ) : (
@@ -263,7 +287,12 @@ function highlight(text: string, snippets: string[]): { text: string; issue: num
 const styles = StyleSheet.create({
   h2: { fontSize: 18, fontWeight: '800' },
   muted: { color: Colors.muted, fontSize: 14 },
-  chips: { flexDirection: 'row-reverse', gap: Spacing.sm, paddingVertical: 2, flexGrow: 1 },
+  chips: {
+    flexDirection: 'row-reverse',
+    gap: Spacing.sm,
+    paddingVertical: 2,
+    flexGrow: 1,
+  },
   topicAr: { fontSize: 18, fontWeight: '800', flex: 1 },
   topicEn: { fontSize: 15, opacity: 0.85 },
   input: {
@@ -278,9 +307,26 @@ const styles = StyleSheet.create({
     writingDirection: 'ltr',
   },
   editor: { minHeight: 220, lineHeight: 28 },
-  score: { fontSize: 56, lineHeight: 64, fontWeight: '900', color: Palette.white, textAlign: 'center' },
-  marked: { fontSize: 17, lineHeight: 30, color: Colors.text, textAlign: 'left', writingDirection: 'ltr' },
-  issue: { backgroundColor: Palette.surface2, borderRadius: Radius.md, padding: Spacing.md, gap: 4 },
+  score: {
+    fontSize: 56,
+    lineHeight: 64,
+    fontWeight: '900',
+    color: Palette.white,
+    textAlign: 'center',
+  },
+  marked: {
+    fontSize: 17,
+    lineHeight: 30,
+    color: Colors.text,
+    textAlign: 'left',
+    writingDirection: 'ltr',
+  },
+  issue: {
+    backgroundColor: Palette.surface2,
+    borderRadius: Radius.md,
+    padding: Spacing.md,
+    gap: 4,
+  },
   tag: { borderRadius: Radius.pill, paddingHorizontal: 10, paddingVertical: 1 },
   tagText: { fontSize: 12, fontWeight: '800', color: Palette.ink },
   issueLine: { fontSize: 16 },

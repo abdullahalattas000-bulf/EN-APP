@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import type { ReactNode, Ref } from 'react';
 import {
   ActivityIndicator,
   Pressable,
@@ -6,6 +6,7 @@ import {
   StyleSheet,
   Text,
   View,
+  type ScrollViewInstance,
   type StyleProp,
   type TextProps,
   type TextStyle,
@@ -40,9 +41,11 @@ export function Screen({
   children,
   scroll = true,
   withNav = false,
+  scrollRef,
 }: {
   children: ReactNode;
   scroll?: boolean;
+  scrollRef?: Ref<ScrollViewInstance>;
   /** Top-level screen: no header above it, floating nav below it. */
   withNav?: boolean;
 }) {
@@ -54,7 +57,7 @@ export function Screen({
   );
   if (!scroll) return <View style={styles.screen}>{inner}</View>;
   return (
-    <ScrollView style={styles.screen} contentContainerStyle={styles.scrollContent} keyboardShouldPersistTaps="handled">
+    <ScrollView ref={scrollRef} style={styles.screen} contentContainerStyle={styles.scrollContent} keyboardShouldPersistTaps="handled">
       {inner}
     </ScrollView>
   );
