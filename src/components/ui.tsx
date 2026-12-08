@@ -8,10 +8,13 @@ import {
   View,
   type StyleProp,
   type TextProps,
+  type TextStyle,
   type ViewStyle,
 } from 'react-native';
 
-import { Colors, MaxContentWidth, Radius, Spacing } from '@/constants/theme';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+
+import { Colors, LevelColors, MaxContentWidth, NavClearance, Palette, Radius, Spacing } from '@/constants/theme';
 
 /** Arabic UI text: right-aligned, RTL. */
 export function AText({ style, ...props }: TextProps) {
@@ -23,8 +26,32 @@ export function EText({ style, ...props }: TextProps) {
   return <Text {...props} style={[styles.en, style]} />;
 }
 
-export function Screen({ children, scroll = true }: { children: ReactNode; scroll?: boolean }) {
-  const inner = <View style={styles.inner}>{children}</View>;
+/** Big bold screen heading, like the reference designs. */
+export function Heading({ children, sub }: { children: ReactNode; sub?: ReactNode }) {
+  return (
+    <View style={{ gap: 2 }}>
+      {sub ? <AText style={styles.headingSub}>{sub}</AText> : null}
+      <AText style={styles.heading}>{children}</AText>
+    </View>
+  );
+}
+
+export function Screen({
+  children,
+  scroll = true,
+  withNav = false,
+}: {
+  children: ReactNode;
+  scroll?: boolean;
+  /** Top-level screen: no header above it, floating nav below it. */
+  withNav?: boolean;
+}) {
+  const insets = useSafeAreaInsets();
+  const inner = (
+    <View style={[styles.inner, withNav && { paddingBottom: NavClearance, paddingTop: insets.top + Spacing.xl }]}>
+      {children}
+    </View>
+  );
   if (!scroll) return <View style={styles.screen}>{inner}</View>;
   return (
     <ScrollView style={styles.screen} contentContainerStyle={styles.scrollContent} keyboardShouldPersistTaps="handled">
@@ -33,8 +60,17 @@ export function Screen({ children, scroll = true }: { children: ReactNode; scrol
   );
 }
 
-export function Card({ children, style }: { children: ReactNode; style?: StyleProp<ViewStyle> }) {
-  return <View style={[styles.card, style]}>{children}</View>;
+export function Card({
+  children,
+  style,
+  color,
+}: {
+  children: ReactNode;
+  style?: StyleProp<ViewStyle>;
+  /** Accent background; omit for the dark surface. */
+  color?: string;
+}) {
+  return <View style={[styles.card, color ? { backgroundColor: color, borderColor: color } : null, style]}>{children}</View>;
 }
 
 /** Row that reads right-to-left, for Arabic layouts. */
@@ -42,7 +78,7 @@ export function Row({ children, style }: { children: ReactNode; style?: StylePro
   return <View style={[styles.row, style]}>{children}</View>;
 }
 
-type ButtonVariant = 'primary' | 'secondary' | 'ghost' | 'danger';
+type ButtonVariant = 'primary' | 'secondary' | 'ghost' | 'danger' | 'light' | 'dark';
 
 export function Button({
   title,
@@ -71,7 +107,7 @@ export function Button({
         styles.button,
         small && styles.buttonSmall,
         { backgroundColor: v.bg, borderColor: v.border },
-        (pressed || disabled) && { opacity: disabled ? 0.45 : 0.75 },
+        (pressed || disabled) && { opacity: disabled ? 0.4 : 0.8 },
         style,
       ]}>
       {loading ? (
@@ -84,26 +120,56 @@ export function Button({
 }
 
 const buttonVariants: Record<ButtonVariant, { bg: string; fg: string; border: string }> = {
-  primary: { bg: Colors.primary, fg: '#fff', border: Colors.primary },
-  secondary: { bg: Colors.primarySoft, fg: Colors.primary, border: Colors.primarySoft },
-  ghost: { bg: 'transparent', fg: Colors.primary, border: Colors.border },
-  danger: { bg: Colors.dangerSoft, fg: Colors.danger, border: Colors.dangerSoft },
+  primary: { bg: Palette.purple, fg: Palette.white, border: Palette.purple },
+  secondary: { bg: Palette.surface2, fg: Palette.white, border: Palette.surface2 },
+  ghost: { bg: 'transparent', fg: Palette.white, border: Palette.line },
+  danger: { bg: Colors.dangerSoft, fg: Palette.coral, border: Colors.dangerSoft },
+  /** White pill, for use on coloured cards. */
+  light: { bg: Palette.white, fg: Palette.ink, border: Palette.white },
+  /** Black pill, for use on coloured cards. */
+  dark: { bg: Palette.ink, fg: Palette.white, border: Palette.ink },
 };
 
-export function Chip({ label, selected, onPress }: { label: string; selected?: boolean; onPress?: () => void }) {
+export function Chip({
+  label,
+  selected,
+  onPress,
+  selectedColor = Palette.purple,
+}: {
+  label: string;
+  selected?: boolean;
+  onPress?: () => void;
+  selectedColor?: string;
+}) {
+  const dark = selectedColor === Palette.purple || selectedColor === Palette.ink;
   return (
     <Pressable
       onPress={onPress}
-      style={[styles.chip, selected && { backgroundColor: Colors.primary, borderColor: Colors.primary }]}>
-      <Text style={[styles.chipText, selected && { color: '#fff' }]}>{label}</Text>
+      style={[styles.chip, selected && { backgroundColor: selectedColor, borderColor: selectedColor }]}>
+      <Text style={[styles.chipText, selected && { color: dark ? Palette.white : Palette.ink, fontWeight: '700' }]}>
+        {label}
+      </Text>
     </Pressable>
   );
 }
 
-export function LevelBadge({ level }: { level: string }) {
+/** Small pill showing a CEFR level in that level's colour. */
+export function LevelBadge({ level, inverted }: { level: string; inverted?: boolean }) {
+  const c = LevelColors[level] ?? { bg: Palette.purple, fg: Palette.white };
+  const bg = inverted ? Palette.ink : c.bg;
+  const fg = inverted ? Palette.white : c.fg;
   return (
-    <View style={styles.badge}>
-      <Text style={styles.badgeText}>{level}</Text>
+    <View style={[styles.badge, { backgroundColor: bg }]}>
+      <Text style={[styles.badgeText, { color: fg }]}>{level}</Text>
+    </View>
+  );
+}
+
+/** Small round icon bubble (black circle on coloured cards, like the references). */
+export function IconBubble({ icon, style, textStyle }: { icon: string; style?: StyleProp<ViewStyle>; textStyle?: StyleProp<TextStyle> }) {
+  return (
+    <View style={[styles.bubble, style]}>
+      <Text style={[{ fontSize: 18 }, textStyle]}>{icon}</Text>
     </View>
   );
 }
@@ -114,36 +180,46 @@ export const styles = StyleSheet.create({
   inner: { width: '100%', maxWidth: MaxContentWidth, alignSelf: 'center', padding: Spacing.lg, gap: Spacing.lg },
   ar: { color: Colors.text, textAlign: 'right', writingDirection: 'rtl', fontSize: 16, lineHeight: 26 },
   en: { color: Colors.text, textAlign: 'left', writingDirection: 'ltr', fontSize: 18, lineHeight: 30 },
+  heading: { fontSize: 32, lineHeight: 44, fontWeight: '800' },
+  headingSub: { fontSize: 15, color: Colors.muted },
   card: {
     backgroundColor: Colors.card,
     borderRadius: Radius.lg,
-    padding: Spacing.lg,
+    padding: Spacing.lg + 2,
     borderWidth: 1,
-    borderColor: Colors.border,
+    borderColor: Colors.card,
     gap: Spacing.sm,
   },
   row: { flexDirection: 'row-reverse', alignItems: 'center', gap: Spacing.sm, flexWrap: 'wrap' },
   button: {
-    borderRadius: Radius.md,
+    borderRadius: Radius.pill,
     paddingVertical: Spacing.md,
-    paddingHorizontal: Spacing.lg,
+    paddingHorizontal: Spacing.xl,
     alignItems: 'center',
     justifyContent: 'center',
     borderWidth: 1,
-    minHeight: 46,
+    minHeight: 50,
   },
-  buttonSmall: { paddingVertical: Spacing.xs + 2, paddingHorizontal: Spacing.md, minHeight: 34 },
-  buttonText: { fontSize: 16, fontWeight: '600' },
+  buttonSmall: { paddingVertical: Spacing.xs + 2, paddingHorizontal: Spacing.lg, minHeight: 36 },
+  buttonText: { fontSize: 16, fontWeight: '700' },
   buttonTextSmall: { fontSize: 14 },
   chip: {
-    borderRadius: 999,
-    borderWidth: 1,
+    borderRadius: Radius.pill,
+    borderWidth: 1.5,
     borderColor: Colors.border,
-    backgroundColor: Colors.card,
-    paddingVertical: 6,
-    paddingHorizontal: 12,
+    backgroundColor: 'transparent',
+    paddingVertical: 7,
+    paddingHorizontal: 16,
   },
   chipText: { color: Colors.text, fontSize: 14 },
-  badge: { backgroundColor: Colors.primarySoft, borderRadius: 999, paddingHorizontal: 10, paddingVertical: 2 },
-  badgeText: { color: Colors.primary, fontWeight: '700', fontSize: 13 },
+  badge: { borderRadius: Radius.pill, paddingHorizontal: 12, paddingVertical: 3 },
+  badgeText: { fontWeight: '800', fontSize: 13 },
+  bubble: {
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+    backgroundColor: Palette.ink,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
 });

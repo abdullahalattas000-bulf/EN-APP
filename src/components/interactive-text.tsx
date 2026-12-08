@@ -2,7 +2,7 @@ import { memo } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 
 import type { Sentence } from '@/content/reading-texts';
-import { Colors, Spacing } from '@/constants/theme';
+import { Colors, Palette, Radius, Spacing } from '@/constants/theme';
 import { normalizeWord, tokenize } from '@/lib/text';
 
 import { AText } from './ui';
@@ -74,22 +74,22 @@ export const InteractiveText = memo(function InteractiveText({
 
 const styles = StyleSheet.create({
   paragraph: {
-    fontSize: 20,
-    lineHeight: 36,
+    fontSize: 21,
+    lineHeight: 38,
     color: Colors.text,
     textAlign: 'left',
     writingDirection: 'ltr',
   },
   word: { borderRadius: 4 },
-  saved: { backgroundColor: Colors.saved },
-  selectedSentence: { backgroundColor: '#EEF4FF' },
-  selectedWord: { backgroundColor: Colors.highlight, color: Colors.primary, fontWeight: '700' },
+  saved: { backgroundColor: Palette.yellow, color: Palette.ink },
+  selectedSentence: { backgroundColor: '#2A2542' },
+  selectedWord: { backgroundColor: Palette.purple, color: Palette.white, fontWeight: '700' },
   translation: {
     color: Colors.muted,
     fontSize: 16,
     lineHeight: 28,
-    backgroundColor: '#F1F3F8',
-    padding: Spacing.sm,
-    borderRadius: 8,
+    backgroundColor: Palette.surface2,
+    padding: Spacing.md,
+    borderRadius: Radius.sm,
   },
 });

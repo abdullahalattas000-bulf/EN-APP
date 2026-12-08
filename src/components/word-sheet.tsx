@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { ActivityIndicator, Modal, Pressable, StyleSheet, TextInput, View } from 'react-native';
 
-import { Colors, MaxContentWidth, Radius, Spacing } from '@/constants/theme';
+import { Colors, MaxContentWidth, Palette, Radius, Spacing } from '@/constants/theme';
 import { speak } from '@/lib/speech';
 import { addWord, createList, DEFAULT_LIST_ID, useAppState } from '@/lib/store';
 import { normalizeWord } from '@/lib/text';
@@ -82,15 +82,15 @@ export function WordSheet({ visible, word, sentence, sentenceAr, glossary, sourc
           <Row style={{ justifyContent: 'space-between' }}>
             <Row>
               <EText style={styles.word}>{word}</EText>
-              <Button small variant="secondary" title="🔊 اسمع" onPress={() => speak(word)} />
+              <Button small variant="light" title="🔊 اسمع" onPress={() => speak(word)} />
             </Row>
             <Button small variant="ghost" title="إغلاق" onPress={onClose} />
           </Row>
 
-          <View style={styles.box}>
-            {wordTr.loading ? <ActivityIndicator color={Colors.primary} /> : null}
+          <View style={[styles.box, styles.wordBox]}>
+            {wordTr.loading ? <ActivityIndicator color={Palette.ink} /> : null}
             {wordTr.value ? <AText style={styles.translation}>{wordTr.value}</AText> : null}
-            {wordTr.error ? <AText style={styles.error}>{wordTr.error}</AText> : null}
+            {wordTr.error ? <AText style={[styles.error, { color: Palette.ink }]}>{wordTr.error}</AText> : null}
           </View>
 
           <View style={styles.box}>
@@ -98,7 +98,7 @@ export function WordSheet({ visible, word, sentence, sentenceAr, glossary, sourc
             <Row>
               <Button small variant="ghost" title="🔊 اسمع الجملة" onPress={() => speak(sentence, { rate: 0.85 })} />
               {!showSentence ? (
-                <Button small variant="secondary" title="ترجمة الجملة" onPress={() => setShowSentence(true)} />
+                <Button small variant="primary" title="ترجمة الجملة" onPress={() => setShowSentence(true)} />
               ) : null}
             </Row>
             {showSentence && sentenceTr.loading ? <ActivityIndicator color={Colors.primary} /> : null}
@@ -140,17 +140,20 @@ export function WordSheet({ visible, word, sentence, sentenceAr, glossary, sourc
 }
 
 const styles = StyleSheet.create({
-  backdrop: { flex: 1, backgroundColor: 'rgba(0,0,0,0.3)' },
+  backdrop: { flex: 1, backgroundColor: 'rgba(0,0,0,0.6)' },
   sheet: {
     backgroundColor: Colors.card,
-    borderTopLeftRadius: Radius.lg,
-    borderTopRightRadius: Radius.lg,
+    borderTopLeftRadius: 32,
+    borderTopRightRadius: 32,
+    borderTopWidth: 1,
+    borderColor: Palette.line,
     paddingBottom: Spacing.xl,
   },
   sheetInner: { width: '100%', maxWidth: MaxContentWidth, alignSelf: 'center', padding: Spacing.lg, gap: Spacing.md },
   word: { fontSize: 26, fontWeight: '700' },
-  box: { backgroundColor: Colors.bg, borderRadius: Radius.md, padding: Spacing.md, gap: Spacing.sm },
-  translation: { fontSize: 20, fontWeight: '600' },
+  box: { backgroundColor: Palette.surface2, borderRadius: Radius.md, padding: Spacing.md, gap: Spacing.sm },
+  wordBox: { backgroundColor: Palette.yellow },
+  translation: { fontSize: 22, fontWeight: '800', color: Palette.ink },
   sentence: { fontSize: 16, lineHeight: 26 },
   error: { color: Colors.danger },
   label: { color: Colors.muted, fontSize: 14 },
@@ -159,8 +162,10 @@ const styles = StyleSheet.create({
     minWidth: 160,
     borderWidth: 1,
     borderColor: Colors.border,
-    borderRadius: Radius.sm,
-    paddingHorizontal: Spacing.md,
+    backgroundColor: Palette.surface2,
+    color: Colors.text,
+    borderRadius: Radius.pill,
+    paddingHorizontal: Spacing.lg,
     paddingVertical: Spacing.sm,
     textAlign: 'right',
     fontSize: 16,

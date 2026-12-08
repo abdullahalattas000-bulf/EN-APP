@@ -1,8 +1,10 @@
 import { useState } from 'react';
 import { StyleSheet, TextInput, View } from 'react-native';
 
-import { AText, Button, Card, Chip, EText, Row, Screen } from '@/components/ui';
-import { Colors, Radius, Spacing } from '@/constants/theme';
+import { AText, Button, Card, Chip, EText, Heading, Row, Screen } from '@/components/ui';
+import { ScrollView } from 'react-native';
+
+import { Accents, Colors, Palette, Radius, Spacing } from '@/constants/theme';
 import { speak } from '@/lib/speech';
 import { createList, DEFAULT_LIST_ID, deleteList, removeWord, renameList, useAppState } from '@/lib/store';
 
@@ -24,8 +26,9 @@ export default function Lists() {
   };
 
   return (
-    <Screen>
-      <Row>
+    <Screen withNav>
+      <Heading sub={`${words.length} كلمة في ${lists.length} قوائم`}>قوائمي</Heading>
+      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chips}>
         {lists.map((l) => (
           <Chip
             key={l.id}
@@ -37,7 +40,7 @@ export default function Lists() {
             }}
           />
         ))}
-      </Row>
+      </ScrollView>
       <Row>
         <TextInput
           value={newName}
@@ -95,22 +98,25 @@ export default function Lists() {
         <AText style={styles.muted}>القائمة فاضية. افتح نص قراءة واضغط على أي كلمة وأضفها هنا.</AText>
       ) : null}
 
-      {listWords.map((w) => (
-        <Card key={w.id}>
-          <Row style={{ justifyContent: 'space-between' }}>
-            <Row>
-              <EText style={styles.word}>{w.word}</EText>
-              <Button small variant="secondary" title="🔊" onPress={() => speak(w.word)} />
+      {listWords.map((w, i) => {
+        const c = Accents[i % Accents.length];
+        return (
+          <Card key={w.id} color={c.bg}>
+            <Row style={{ justifyContent: 'space-between' }}>
+              <Row>
+                <EText style={[styles.word, { color: c.fg }]}>{w.word}</EText>
+                <Button small variant="dark" title="🔊" onPress={() => speak(w.word)} />
+              </Row>
+              <Button small variant="dark" title="حذف" onPress={() => removeWord(w.id)} />
             </Row>
-            <Button small variant="ghost" title="حذف" onPress={() => removeWord(w.id)} />
-          </Row>
-          <AText style={styles.translation}>{w.translation}</AText>
-          <View style={styles.sentenceBox}>
-            <EText style={styles.sentence}>{w.sentence}</EText>
-          </View>
-          {w.sourceTitle ? <AText style={styles.muted}>من: {w.sourceTitle}</AText> : null}
-        </Card>
-      ))}
+            <AText style={[styles.translation, { color: c.fg }]}>{w.translation}</AText>
+            <View style={styles.sentenceBox}>
+              <EText style={styles.sentence}>{w.sentence}</EText>
+            </View>
+            {w.sourceTitle ? <AText style={[styles.source, { color: c.fg }]}>من: {w.sourceTitle}</AText> : null}
+          </Card>
+        );
+      })}
     </Screen>
   );
 }
@@ -118,18 +124,21 @@ export default function Lists() {
 const styles = StyleSheet.create({
   h2: { fontSize: 20, fontWeight: '700' },
   muted: { color: Colors.muted, fontSize: 14 },
-  word: { fontSize: 22, fontWeight: '700' },
-  translation: { fontSize: 18 },
-  sentenceBox: { backgroundColor: Colors.bg, borderRadius: Radius.sm, padding: Spacing.sm },
-  sentence: { fontSize: 15, lineHeight: 24 },
+  chips: { flexDirection: 'row-reverse', gap: Spacing.sm, paddingVertical: 2, flexGrow: 1 },
+  word: { fontSize: 24, fontWeight: '800' },
+  translation: { fontSize: 19, fontWeight: '700' },
+  source: { fontSize: 13, opacity: 0.75 },
+  sentenceBox: { backgroundColor: Palette.white, borderRadius: Radius.md, padding: Spacing.md },
+  sentence: { fontSize: 15, lineHeight: 24, color: Palette.ink },
   input: {
     flex: 1,
     minWidth: 160,
     backgroundColor: Colors.card,
+    color: Colors.text,
     borderWidth: 1,
     borderColor: Colors.border,
-    borderRadius: Radius.sm,
-    paddingHorizontal: Spacing.md,
+    borderRadius: Radius.pill,
+    paddingHorizontal: Spacing.lg,
     paddingVertical: Spacing.sm,
     textAlign: 'right',
     fontSize: 16,

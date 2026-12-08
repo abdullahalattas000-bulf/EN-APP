@@ -6,7 +6,7 @@ import { InteractiveText, type WordSelection } from '@/components/interactive-te
 import { AText, Button, Card, EText, LevelBadge, Row, Screen } from '@/components/ui';
 import { WordSheet } from '@/components/word-sheet';
 import { READING_TEXTS } from '@/content/reading-texts';
-import { Colors } from '@/constants/theme';
+import { Colors, Palette } from '@/constants/theme';
 import { speak, stopSpeaking } from '@/lib/speech';
 import { deleteMyText, useAppState } from '@/lib/store';
 import { normalizeWord } from '@/lib/text';
@@ -83,7 +83,7 @@ export default function Reader() {
         </Row>
         <AText style={styles.hint}>اضغط على أي كلمة عشان تشوف ترجمتها وتترجم جملتها وتضيفها لقائمتك.</AText>
         <Row>
-          <Button small variant={fullTr ? 'primary' : 'secondary'} title={fullTr ? 'إخفاء الترجمة' : 'ترجمة النص كامل'} onPress={toggleFull} loading={fullLoading} />
+          <Button small variant={fullTr ? 'light' : 'secondary'} title={fullTr ? 'إخفاء الترجمة' : 'ترجمة النص كامل'} onPress={toggleFull} loading={fullLoading} />
           <Button small variant="secondary" title={speaking ? '⏹ إيقاف' : '🔊 اسمع النص'} onPress={toggleSpeak} />
         </Row>
         {fullError ? <AText style={{ color: Colors.danger }}>{fullError}</AText> : null}
@@ -125,6 +125,6 @@ export default function Reader() {
 }
 
 const styles = StyleSheet.create({
-  title: { fontSize: 22, fontWeight: '700' },
+  title: { fontSize: 28, lineHeight: 36, fontWeight: '800', color: Palette.white },
   hint: { color: Colors.muted, fontSize: 14 },
 });

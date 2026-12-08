@@ -61,6 +61,7 @@ const styles = StyleSheet.create({
   muted: { color: Colors.muted, fontSize: 14 },
   input: {
     backgroundColor: Colors.card,
+    color: Colors.text,
     borderWidth: 1,
     borderColor: Colors.border,
     borderRadius: Radius.md,

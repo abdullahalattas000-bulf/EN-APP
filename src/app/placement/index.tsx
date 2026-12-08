@@ -4,7 +4,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 
 import { AText, Button, Card, EText, LevelBadge, Row, Screen } from '@/components/ui';
 import { PLACEMENT_QUESTIONS } from '@/content/placement-questions';
-import { Colors, Radius, Spacing } from '@/constants/theme';
+import { Colors, Palette, Radius, Spacing } from '@/constants/theme';
 import {
   answerQuestion,
   computeResult,
@@ -74,17 +74,17 @@ export default function PlacementScreen() {
   if (phase === 'intro') {
     return (
       <Screen>
-        <Card>
-          <AText style={styles.h1}>اختبار تحديد المستوى</AText>
-          <AText>
+        <Card color={Palette.yellow} style={{ padding: Spacing.xl }}>
+          <AText style={[styles.h1, styles.ink]}>اختبار تحديد المستوى</AText>
+          <AText style={styles.ink}>
             {TEST_LENGTH} سؤال في القواعد والمفردات والقراءة والاستماع. الاختبار تكيّفي: إذا جاوبت صح تصعب الأسئلة،
             وإذا غلطت تسهل، مثل اختبارات EF SET و British Council.
           </AText>
-          <AText>
+          <AText style={styles.ink}>
             في الآخر تطلع لك درجتك من 100 ومستواك من A1 إلى C2، ويصير هو المستوى المقترح لك. ياخذ تقريبًا 10 دقايق.
           </AText>
-          <AText style={styles.muted}>لا تستخدم الترجمة ولا تخمّن كثير، عشان تطلع النتيجة دقيقة. أسئلة الاستماع تحتاج صوت.</AText>
-          <Button title="ابدأ" onPress={start} />
+          <AText style={[styles.ink, { opacity: 0.7, fontSize: 14 }]}>لا تستخدم الترجمة ولا تخمّن كثير، عشان تطلع النتيجة دقيقة. أسئلة الاستماع تحتاج صوت.</AText>
+          <Button variant="dark" title="ابدأ" onPress={start} style={{ marginTop: Spacing.sm }} />
         </Card>
       </Screen>
     );
@@ -93,11 +93,11 @@ export default function PlacementScreen() {
   if (phase === 'result' && result) {
     return (
       <Screen>
-        <Card style={{ alignItems: 'center' }}>
-          <AText style={styles.muted}>مستواك</AText>
+        <Card color={Palette.purple} style={{ alignItems: 'center', padding: Spacing.xl }}>
+          <AText style={{ color: '#E4DBFF' }}>مستواك</AText>
           <EText style={styles.bigLevel}>{result.level}</EText>
-          <AText style={styles.h2}>{LEVEL_AR[result.level]}</AText>
-          <AText style={styles.score}>الدرجة: {result.score} / 100</AText>
+          <AText style={[styles.h2, { color: Palette.white }]}>{LEVEL_AR[result.level]}</AText>
+          <AText style={[styles.score, { color: Palette.white }]}>الدرجة: {result.score} / 100</AText>
           <LevelScale current={result.level} />
         </Card>
         <Card>
@@ -145,7 +145,7 @@ export default function PlacementScreen() {
         ) : null}
         {question.audio ? (
           <Row>
-            <Button variant="secondary" title="🔊 اسمع" onPress={() => speak(question.audio!, { rate: 0.9 })} />
+            <Button variant="light" title="🔊 اسمع" onPress={() => speak(question.audio!, { rate: 0.9 })} />
             <Button variant="ghost" small title="أبطأ" onPress={() => speak(question.audio!, { rate: 0.7 })} />
           </Row>
         ) : null}
@@ -173,9 +173,9 @@ function LevelScale({ current }: { current: string }) {
     <Row style={{ justifyContent: 'center', marginTop: Spacing.sm }}>
       {[...LEVELS].reverse().map((l) =>
         l === current ? (
-          <LevelBadge key={l} level={l} />
+          <LevelBadge key={l} level={l} inverted />
         ) : (
-          <EText key={l} style={{ color: Colors.muted, fontSize: 14, paddingHorizontal: 6 }}>
+          <EText key={l} style={{ color: '#CFC3FF', fontSize: 14, paddingHorizontal: 6 }}>
             {l}
           </EText>
         ),
@@ -188,19 +188,21 @@ const styles = StyleSheet.create({
   h1: { fontSize: 22, fontWeight: '700' },
   h2: { fontSize: 18, fontWeight: '700' },
   muted: { color: Colors.muted, fontSize: 14 },
-  bigLevel: { fontSize: 64, lineHeight: 76, fontWeight: '800', color: Colors.primary, textAlign: 'center' },
+  bigLevel: { fontSize: 72, lineHeight: 84, fontWeight: '900', color: Palette.white, textAlign: 'center' },
+  ink: { color: Palette.ink },
   score: { fontSize: 18 },
-  progress: { height: 6, backgroundColor: Colors.border, borderRadius: 3, overflow: 'hidden', transform: [{ scaleX: -1 }] },
-  progressFill: { height: 6, backgroundColor: Colors.primary },
-  passage: { backgroundColor: Colors.bg, borderRadius: Radius.md, padding: Spacing.md },
+  progress: { height: 8, backgroundColor: Colors.border, borderRadius: 4, overflow: 'hidden', transform: [{ scaleX: -1 }] },
+  progressFill: { height: 8, backgroundColor: Palette.lime, borderRadius: 4 },
+  passage: { backgroundColor: Palette.surface2, borderRadius: Radius.md, padding: Spacing.md },
   prompt: { fontSize: 20, fontWeight: '600', marginVertical: Spacing.sm },
   option: {
     borderWidth: 1.5,
-    borderColor: Colors.border,
-    borderRadius: Radius.md,
-    padding: Spacing.md,
-    backgroundColor: Colors.card,
+    borderColor: Palette.surface2,
+    borderRadius: Radius.pill,
+    paddingVertical: Spacing.md,
+    paddingHorizontal: Spacing.xl,
+    backgroundColor: Palette.surface2,
   },
-  optionPicked: { borderColor: Colors.primary, backgroundColor: Colors.primarySoft },
+  optionPicked: { borderColor: Palette.purple, backgroundColor: Palette.purple },
   optionText: { fontSize: 17 },
 });

@@ -1,25 +1,28 @@
-import { Link, type Href } from 'expo-router';
+import { Link, router, type Href } from 'expo-router';
 import { Pressable, StyleSheet, View } from 'react-native';
 
-import { AText, Card, LevelBadge, Row, Screen } from '@/components/ui';
-import { Colors, Spacing } from '@/constants/theme';
+import { AText, Button, Card, EText, Heading, IconBubble, Row, Screen } from '@/components/ui';
+import { Colors, Palette, Radius, Spacing } from '@/constants/theme';
 import { useAppState } from '@/lib/store';
 
 interface Section {
   title: string;
   subtitle: string;
   icon: string;
+  color: string;
+  fg: string;
   href?: Href;
 }
 
 const SECTIONS: Section[] = [
-  { title: 'القراءة', subtitle: 'نصوص حسب مستواك، اضغط أي كلمة تترجمها', icon: '📖', href: '/reading' },
-  { title: 'قوائمي', subtitle: 'الكلمات اللي حفظتها', icon: '🗂️', href: '/lists' },
-  { title: 'الاستماع', subtitle: 'قريبًا', icon: '🎧' },
-  { title: 'الفلاش كاردز', subtitle: 'قريبًا', icon: '🃏' },
-  { title: 'الكتابة', subtitle: 'قريبًا', icon: '✍️' },
-  { title: 'القواعد', subtitle: 'قريبًا', icon: '📐' },
-  { title: 'المحادثة', subtitle: 'لاحقًا', icon: '🎙️' },
+  { title: 'القراءة', subtitle: 'اضغط أي كلمة تترجمها', icon: '📖', color: Palette.yellow, fg: Palette.ink, href: '/reading' },
+  { title: 'قوائمي', subtitle: 'الكلمات اللي حفظتها', icon: '🗂️', color: Palette.lime, fg: Palette.ink, href: '/lists' },
+  { title: 'الصق نصك', subtitle: 'أي مقال يصير درس', icon: '📋', color: Palette.coral, fg: Palette.ink, href: '/reading/paste' },
+  { title: 'الاستماع', subtitle: 'قريبًا', icon: '🎧', color: Palette.surface, fg: Palette.white },
+  { title: 'الفلاش كاردز', subtitle: 'قريبًا', icon: '🃏', color: Palette.surface, fg: Palette.white },
+  { title: 'الكتابة', subtitle: 'قريبًا', icon: '✍️', color: Palette.surface, fg: Palette.white },
+  { title: 'القواعد', subtitle: 'قريبًا', icon: '📐', color: Palette.surface, fg: Palette.white },
+  { title: 'المحادثة', subtitle: 'لاحقًا', icon: '🎙️', color: Palette.surface, fg: Palette.white },
 ];
 
 export default function Home() {
@@ -28,34 +31,36 @@ export default function Home() {
   const wordCount = useAppState((s) => s.words.length);
 
   return (
-    <Screen>
-      <Card>
+    <Screen withNav>
+      <Heading sub="أهلًا 👋">وش نتعلم اليوم؟</Heading>
+
+      <Card color={Palette.purple} style={styles.levelCard}>
         <Row style={{ justifyContent: 'space-between' }}>
-          <AText style={styles.h1}>أهلًا 👋</AText>
-          {level ? <LevelBadge level={level} /> : null}
+          <IconBubble icon="🎯" />
+          {level ? <EText style={styles.levelBig}>{level}</EText> : null}
         </Row>
-        {level ? (
-          <AText style={styles.muted}>
-            مستواك الحالي {level}
-            {last ? ` (درجة ${last.score}/100)` : ''}. عندك {wordCount} كلمة محفوظة.
-          </AText>
-        ) : (
-          <AText style={styles.muted}>ابدأ باختبار تحديد المستوى عشان نقترح لك المحتوى المناسب.</AText>
-        )}
-        <Link href="/placement" asChild>
-          <Pressable style={styles.cta}>
-            <AText style={styles.ctaText}>{level ? 'أعد اختبار المستوى' : 'ابدأ اختبار تحديد المستوى'}</AText>
-          </Pressable>
-        </Link>
+        <AText style={styles.levelTitle}>{level ? 'مستواك الحالي' : 'وش مستواك؟'}</AText>
+        <AText style={styles.levelSub}>
+          {level
+            ? `${last ? `درجتك ${last.score} من 100 · ` : ''}${wordCount} كلمة محفوظة`
+            : 'سوّ اختبار تحديد المستوى ونقترح لك المحتوى المناسب.'}
+        </AText>
+        <Button
+          variant="light"
+          title={level ? 'أعد الاختبار ←' : 'ابدأ الاختبار ←'}
+          onPress={() => router.push('/placement')}
+          style={{ alignSelf: 'flex-end', marginTop: Spacing.sm }}
+        />
       </Card>
 
+      <AText style={styles.section}>المهارات</AText>
       <View style={styles.grid}>
         {SECTIONS.map((s) => {
           const body = (
-            <View style={[styles.tile, !s.href && styles.tileDisabled]}>
-              <AText style={styles.icon}>{s.icon}</AText>
-              <AText style={styles.tileTitle}>{s.title}</AText>
-              <AText style={styles.tileSub}>{s.subtitle}</AText>
+            <View style={[styles.tile, { backgroundColor: s.color }]}>
+              <IconBubble icon={s.icon} style={!s.href ? { backgroundColor: Palette.surface2 } : undefined} />
+              <AText style={[styles.tileTitle, { color: s.fg }]}>{s.title}</AText>
+              <AText style={[styles.tileSub, { color: s.href ? s.fg : Colors.muted }]}>{s.subtitle}</AText>
             </View>
           );
           return s.href ? (
@@ -74,23 +79,14 @@ export default function Home() {
 }
 
 const styles = StyleSheet.create({
-  h1: { fontSize: 24, fontWeight: '700' },
-  muted: { color: Colors.muted },
-  cta: { backgroundColor: Colors.primary, borderRadius: 12, padding: Spacing.md, marginTop: Spacing.sm },
-  ctaText: { color: '#fff', textAlign: 'center', fontWeight: '700' },
+  levelCard: { padding: Spacing.xl, gap: Spacing.xs },
+  levelBig: { fontSize: 48, lineHeight: 54, fontWeight: '900', color: Palette.white },
+  levelTitle: { fontSize: 22, fontWeight: '800', color: Palette.white, marginTop: Spacing.sm },
+  levelSub: { color: '#E4DBFF', fontSize: 15 },
+  section: { fontSize: 20, fontWeight: '800' },
   grid: { flexDirection: 'row-reverse', flexWrap: 'wrap', gap: Spacing.md },
-  tileWrap: { flexBasis: '47%', flexGrow: 1 },
-  tile: {
-    backgroundColor: Colors.card,
-    borderRadius: 16,
-    borderWidth: 1,
-    borderColor: Colors.border,
-    padding: Spacing.lg,
-    gap: 2,
-    minHeight: 120,
-  },
-  tileDisabled: { opacity: 0.5 },
-  icon: { fontSize: 28, lineHeight: 36 },
-  tileTitle: { fontSize: 18, fontWeight: '700' },
-  tileSub: { fontSize: 13, color: Colors.muted, lineHeight: 20 },
+  tileWrap: { flexBasis: '46%', flexGrow: 1 },
+  tile: { borderRadius: Radius.lg, padding: Spacing.lg, gap: 4, minHeight: 140 },
+  tileTitle: { fontSize: 19, fontWeight: '800', marginTop: Spacing.sm },
+  tileSub: { fontSize: 13, lineHeight: 20, opacity: 0.85 },
 });
