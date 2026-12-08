@@ -20,7 +20,7 @@ interface Props {
   onClose: () => void;
 }
 
-function useTranslation(text: string, kind: 'word' | 'sentence', enabled: boolean, opts: Parameters<typeof translate>[2]) {
+export function useTranslation(text: string, kind: 'word' | 'sentence', enabled: boolean, opts: Parameters<typeof translate>[2]) {
   const [value, setValue] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);

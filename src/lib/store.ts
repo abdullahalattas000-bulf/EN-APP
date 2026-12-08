@@ -7,6 +7,7 @@ import type { ReadingText } from '../content/reading-texts';
 import type { Level, PlacementResult } from './placement';
 import { review, type Grade, type StoredCard } from './srs';
 import { normalizeWord } from './text';
+import type { Cue } from './youtube';
 
 export interface WordList {
   id: string;
@@ -40,6 +41,15 @@ export interface WritingSubmission {
   date: string;
 }
 
+export interface StudyVideo {
+  id: string;
+  videoId: string;
+  title: string;
+  level: Level;
+  cues: Cue[];
+  addedAt: string;
+}
+
 export interface AppState {
   level: Level | null;
   placementHistory: PlacementResult[];
@@ -54,6 +64,9 @@ export interface AppState {
   dictationBest: Record<string, number>;
   /** Best grammar quiz score per lesson id (0-1). */
   grammarDone: Record<string, number>;
+  videos: StudyVideo[];
+  /** Finished speaking sessions count per scenario id. */
+  speakingDone: Record<string, number>;
 }
 
 const STORAGE_KEY = 'enapp-state-v1';
@@ -71,6 +84,8 @@ const initial: AppState = {
   lastPopQuiz: null,
   dictationBest: {},
   grammarDone: {},
+  videos: [],
+  speakingDone: {},
 };
 
 let state: AppState = initial;
@@ -220,6 +235,18 @@ export function saveGrammarScore(id: string, score: number) {
     ...s,
     grammarDone: { ...s.grammarDone, [id]: Math.max(score, s.grammarDone?.[id] ?? 0) },
   }));
+}
+
+export function addVideo(v: StudyVideo) {
+  setState((s) => ({ ...s, videos: [v, ...(s.videos ?? []).filter((x) => x.id !== v.id)] }));
+}
+
+export function deleteVideo(id: string) {
+  setState((s) => ({ ...s, videos: (s.videos ?? []).filter((x) => x.id !== id) }));
+}
+
+export function markSpeaking(id: string) {
+  setState((s) => ({ ...s, speakingDone: { ...s.speakingDone, [id]: (s.speakingDone?.[id] ?? 0) + 1 } }));
 }
 
 export function cacheTranslation(key: string, value: string) {

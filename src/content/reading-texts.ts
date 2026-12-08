@@ -17,6 +17,8 @@ export interface ReadingText {
   /** Ready-made word translations (lowercase keys). Other words are translated online. */
   glossary: Record<string, string>;
   source?: string;
+  /** Original recording (e.g. VOA mp3). */
+  audioUrl?: string;
 }
 
 export const CATEGORIES: Record<string, string> = {
@@ -27,6 +29,7 @@ export const CATEGORIES: Record<string, string> = {
   health: 'الصحة',
   culture: 'ثقافة ومجتمع',
   mine: 'نصوصي',
+  voa: 'VOA',
 };
 
 // Original texts written for this app (no third-party copyright).

@@ -57,6 +57,12 @@ export default function RootLayout() {
             <Stack.Screen name="cards/review" options={{ title: 'المراجعة' }} />
             <Stack.Screen name="grammar/index" options={{ title: '' }} />
             <Stack.Screen name="grammar/[id]" options={{ title: 'درس' }} />
+            <Stack.Screen name="reading/voa" options={{ title: 'استيراد من VOA' }} />
+            <Stack.Screen name="youtube/index" options={{ title: '' }} />
+            <Stack.Screen name="youtube/add" options={{ title: 'أضف فيديو' }} />
+            <Stack.Screen name="youtube/[id]" options={{ title: 'يوتيوب' }} />
+            <Stack.Screen name="speaking/index" options={{ title: 'المحادثة' }} />
+            <Stack.Screen name="speaking/[id]" options={{ title: 'المحادثة' }} />
           </Stack>
           <BottomNav />
         </View>

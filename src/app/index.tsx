@@ -23,7 +23,9 @@ const SECTIONS: Section[] = [
   { title: 'الكتابة', subtitle: 'تصحيح وإملاء و Pop Quiz', icon: '✍️', color: Palette.white, fg: Palette.ink, href: '/writing' },
   { title: 'الصق نصك', subtitle: 'أي مقال يصير درس', icon: '📋', color: Palette.coral, fg: Palette.ink, href: '/reading/paste' },
   { title: 'القواعد', subtitle: 'شرح بسيط وأمثلة وأسئلة', icon: '📐', color: Palette.lime, fg: Palette.ink, href: '/grammar' },
-  { title: 'المحادثة', subtitle: 'لاحقًا', icon: '🎙️', color: Palette.surface, fg: Palette.white },
+  { title: 'المحادثة', subtitle: 'تكلم و Claude يرد بصوت', icon: '🎙️', color: Palette.purple, fg: Palette.white, href: '/speaking' },
+  { title: 'يوتيوب', subtitle: 'فيديو مع نص متزامن', icon: '▶️', color: Palette.coral, fg: Palette.ink, href: '/youtube' },
+  { title: 'مقالات VOA', subtitle: 'أخبار سهلة مع صوت', icon: '📰', color: Palette.yellow, fg: Palette.ink, href: '/reading/voa' },
 ];
 
 export default function Home() {

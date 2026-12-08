@@ -1,5 +1,5 @@
 import { Stack, useLocalSearchParams } from 'expo-router';
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { StyleSheet } from 'react-native';
 
 import { InteractiveText, type WordSelection } from '@/components/interactive-text';
@@ -11,6 +11,7 @@ import { deleteMyText, useAppState } from '@/lib/store';
 import { normalizeWord } from '@/lib/text';
 import { translate, TranslationError } from '@/lib/translate';
 import { usePlayer } from '@/lib/use-player';
+import { stopRemoteAudio, toggleRemoteAudio } from '@/lib/remote-audio';
 import { router } from 'expo-router';
 
 export default function Reader() {
@@ -24,6 +25,8 @@ export default function Reader() {
   const [fullTr, setFullTr] = useState<(string | null)[] | null>(null);
   const [fullLoading, setFullLoading] = useState(false);
   const [fullError, setFullError] = useState<string | null>(null);
+  const [origPlaying, setOrigPlaying] = useState(false);
+  useEffect(() => () => stopRemoteAudio(), []);
 
   const savedWords = useMemo(() => new Set(words.map((w) => normalizeWord(w.word))), [words]);
   const { segments, where } = useMemo(() => {
@@ -94,6 +97,17 @@ export default function Reader() {
         <Row>
           <Button small variant={fullTr ? 'light' : 'secondary'} title={fullTr ? 'إخفاء الترجمة' : 'ترجمة النص كامل'} onPress={toggleFull} loading={fullLoading} />
           <Button small variant="secondary" title={player.playing ? '⏸ إيقاف' : player.index > 0 ? '🔊 كمّل' : '🔊 اسمع النص'} onPress={player.toggle} />
+          {text.audioUrl ? (
+            <Button
+              small
+              variant={origPlaying ? 'light' : 'secondary'}
+              title={origPlaying ? '⏸ الصوت الأصلي' : '🎧 الصوت الأصلي'}
+              onPress={() => {
+                player.stop();
+                toggleRemoteAudio(text.audioUrl!, setOrigPlaying);
+              }}
+            />
+          ) : null}
         </Row>
         {fullError ? <AText style={{ color: Colors.danger }}>{fullError}</AText> : null}
 
@@ -107,7 +121,7 @@ export default function Reader() {
             spoken={spoken}
           />
         </Card>
-        {text.source ? <AText style={styles.hint}>المصدر: {text.source}</AText> : null}
+        {text.source ? <EText style={styles.hint}>Source: {text.source}</EText> : null}
         {isMine ? (
           <Button
             variant="danger"
