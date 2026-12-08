@@ -60,3 +60,15 @@ export function textToParagraphs(text: string): string[][] {
     .map(splitSentences)
     .filter((p) => p.length > 0);
 }
+
+/** Index of the token (from `tokenize`) that contains character `charIndex`, or -1. */
+export function tokenAtChar(tokens: { text: string }[], charIndex: number): number {
+  if (charIndex < 0) return -1;
+  let pos = 0;
+  for (let i = 0; i < tokens.length; i++) {
+    const end = pos + tokens[i].text.length;
+    if (charIndex < end) return i;
+    pos = end;
+  }
+  return -1;
+}

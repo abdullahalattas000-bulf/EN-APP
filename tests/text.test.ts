@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import { normalizeWord, splitSentences, textToParagraphs, tokenize } from '../src/lib/text';
+import { normalizeWord, splitSentences, textToParagraphs, tokenAtChar, tokenize } from '../src/lib/text';
 
 test('splitSentences splits on . ! ? and keeps abbreviations together', () => {
   assert.deepEqual(splitSentences('Hello there. How are you? I am fine!'), ['Hello there.', 'How are you?', 'I am fine!']);
@@ -35,4 +35,13 @@ test('normalizeWord lowercases and unifies apostrophes', () => {
 
 test('textToParagraphs splits on newlines', () => {
   assert.deepEqual(textToParagraphs('One. Two.\n\nThree.'), [['One.', 'Two.'], ['Three.']]);
+});
+
+test('tokenAtChar maps a speech boundary offset to the spoken token', () => {
+  const tokens = tokenize('Hello, my friend.');
+  assert.equal(tokens[tokenAtChar(tokens, 0)].text, 'Hello,');
+  assert.equal(tokens[tokenAtChar(tokens, 7)].text, 'my');
+  assert.equal(tokens[tokenAtChar(tokens, 10)].text, 'friend.');
+  assert.equal(tokenAtChar(tokens, 99), -1);
+  assert.equal(tokenAtChar(tokens, -1), -1);
 });
