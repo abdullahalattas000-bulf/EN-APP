@@ -3,7 +3,7 @@ import { StyleSheet, Text, View } from 'react-native';
 
 import type { Sentence } from '@/content/reading-texts';
 import { Colors, Palette, Radius, Spacing } from '@/constants/theme';
-import { normalizeWord, tokenize } from '@/lib/text';
+import { normalizeWord, tokenAtChar, tokenize } from '@/lib/text';
 
 import { AText } from './ui';
 
@@ -21,6 +21,11 @@ interface Props {
   savedWords: Set<string>;
   selection: WordSelection | null;
   onWordPress: (sel: WordSelection) => void;
+  /** Sentence and character being spoken right now (karaoke highlight). */
+  spoken?: { paragraph: number; sentence: number; charIndex: number } | null;
+  /** Challenge mode: words are covered by dark bars (shows length, hides the word). */
+  hidden?: boolean;
+  fontSize?: number;
 }
 
 /**
@@ -33,27 +38,44 @@ export const InteractiveText = memo(function InteractiveText({
   savedWords,
   selection,
   onWordPress,
+  spoken,
+  hidden,
+  fontSize = 21,
 }: Props) {
+  const paragraphStyle = [styles.paragraph, { fontSize, lineHeight: Math.round(fontSize * 1.8) }];
   return (
     <View style={{ gap: Spacing.lg }}>
       {paragraphs.map((sentences, p) => (
         <View key={p} style={{ gap: Spacing.xs }}>
-          <Text style={styles.paragraph}>
+          <Text style={paragraphStyle}>
             {sentences.map((s, si) => {
               const inSelectedSentence = selection?.paragraph === p && selection.sentence === si;
+              const isSpoken = spoken?.paragraph === p && spoken.sentence === si;
+              const tokens = tokenize(s.en);
+              let spokenToken = isSpoken ? tokenAtChar(tokens, spoken!.charIndex) : -1;
+              if (spokenToken >= 0 && tokens[spokenToken].kind === 'space') spokenToken++;
               return (
-                <Text key={si} style={inSelectedSentence ? styles.selectedSentence : undefined}>
-                  {tokenize(s.en).map((t, ti) => {
+                <Text
+                  key={si}
+                  style={inSelectedSentence ? styles.selectedSentence : isSpoken ? styles.spokenSentence : undefined}>
+                  {tokens.map((t, ti) => {
                     if (t.kind === 'space') return <Text key={ti}>{t.text}</Text>;
                     const isSelected = inSelectedSentence && selection?.token === ti;
                     const isSaved = savedWords.has(normalizeWord(t.word));
+                    const isSpokenWord = ti === spokenToken;
                     return (
                       <Text key={ti}>
                         {t.before}
                         <Text
                           suppressHighlighting
                           onPress={() => onWordPress({ word: t.word, paragraph: p, sentence: si, token: ti })}
-                          style={[styles.word, isSaved && styles.saved, isSelected && styles.selectedWord]}>
+                          style={[
+                            styles.word,
+                            isSaved && styles.saved,
+                            isSpokenWord && styles.spokenWord,
+                            isSelected && styles.selectedWord,
+                            hidden && !isSelected && styles.hiddenWord,
+                          ]}>
                           {t.word}
                         </Text>
                         {t.after}
@@ -83,6 +105,9 @@ const styles = StyleSheet.create({
   word: { borderRadius: 4 },
   saved: { backgroundColor: Palette.yellow, color: Palette.ink },
   selectedSentence: { backgroundColor: '#2A2542' },
+  spokenSentence: { backgroundColor: '#1F2A1A' },
+  spokenWord: { backgroundColor: Palette.lime, color: Palette.ink },
+  hiddenWord: { backgroundColor: Palette.surface2, color: Palette.surface2 },
   selectedWord: { backgroundColor: Palette.purple, color: Palette.white, fontWeight: '700' },
   translation: {
     color: Colors.muted,

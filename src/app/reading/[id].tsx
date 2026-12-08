@@ -7,10 +7,10 @@ import { AText, Button, Card, EText, LevelBadge, Row, Screen } from '@/component
 import { WordSheet } from '@/components/word-sheet';
 import { READING_TEXTS } from '@/content/reading-texts';
 import { Colors, Palette } from '@/constants/theme';
-import { speak, stopSpeaking } from '@/lib/speech';
 import { deleteMyText, useAppState } from '@/lib/store';
 import { normalizeWord } from '@/lib/text';
 import { translate, TranslationError } from '@/lib/translate';
+import { usePlayer } from '@/lib/use-player';
 import { router } from 'expo-router';
 
 export default function Reader() {
@@ -24,10 +24,27 @@ export default function Reader() {
   const [fullTr, setFullTr] = useState<(string | null)[] | null>(null);
   const [fullLoading, setFullLoading] = useState(false);
   const [fullError, setFullError] = useState<string | null>(null);
-  const [speaking, setSpeaking] = useState(false);
 
   const savedWords = useMemo(() => new Set(words.map((w) => normalizeWord(w.word))), [words]);
-  const onWordPress = useCallback((sel: WordSelection) => setSelection(sel), []);
+  const { segments, where } = useMemo(() => {
+    const where: { paragraph: number; sentence: number }[] = [];
+    const segments = (text?.paragraphs ?? []).flatMap((p, pi) =>
+      p.map((s, si) => {
+        where.push({ paragraph: pi, sentence: si });
+        return { text: s.en };
+      }),
+    );
+    return { segments, where };
+  }, [text]);
+  const player = usePlayer(segments, 0.9);
+  const { stop } = player;
+  const onWordPress = useCallback(
+    (sel: WordSelection) => {
+      stop();
+      setSelection(sel);
+    },
+    [stop],
+  );
 
   if (!text) {
     return (
@@ -60,16 +77,8 @@ export default function Reader() {
     }
   };
 
-  const toggleSpeak = () => {
-    if (speaking) {
-      stopSpeaking();
-      setSpeaking(false);
-      return;
-    }
-    const all = text.paragraphs.map((p) => p.map((s) => s.en).join(' ')).join('\n');
-    setSpeaking(true);
-    speak(all, { rate: 0.9, onDone: () => setSpeaking(false) });
-  };
+  const spokenAt = where[player.index];
+  const spoken = player.playing && spokenAt ? { ...spokenAt, charIndex: player.charIndex } : null;
 
   const selSentence = selection ? text.paragraphs[selection.paragraph][selection.sentence] : null;
 
@@ -84,7 +93,7 @@ export default function Reader() {
         <AText style={styles.hint}>اضغط على أي كلمة عشان تشوف ترجمتها وتترجم جملتها وتضيفها لقائمتك.</AText>
         <Row>
           <Button small variant={fullTr ? 'light' : 'secondary'} title={fullTr ? 'إخفاء الترجمة' : 'ترجمة النص كامل'} onPress={toggleFull} loading={fullLoading} />
-          <Button small variant="secondary" title={speaking ? '⏹ إيقاف' : '🔊 اسمع النص'} onPress={toggleSpeak} />
+          <Button small variant="secondary" title={player.playing ? '⏸ إيقاف' : player.index > 0 ? '🔊 كمّل' : '🔊 اسمع النص'} onPress={player.toggle} />
         </Row>
         {fullError ? <AText style={{ color: Colors.danger }}>{fullError}</AText> : null}
 
@@ -95,6 +104,7 @@ export default function Reader() {
             savedWords={savedWords}
             selection={selection}
             onWordPress={onWordPress}
+            spoken={spoken}
           />
         </Card>
         {text.source ? <AText style={styles.hint}>المصدر: {text.source}</AText> : null}
