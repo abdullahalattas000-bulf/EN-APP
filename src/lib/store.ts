@@ -52,6 +52,8 @@ export interface AppState {
   writing: WritingSubmission[];
   lastPopQuiz: string | null;
   dictationBest: Record<string, number>;
+  /** Best grammar quiz score per lesson id (0-1). */
+  grammarDone: Record<string, number>;
 }
 
 const STORAGE_KEY = 'enapp-state-v1';
@@ -68,6 +70,7 @@ const initial: AppState = {
   writing: [],
   lastPopQuiz: null,
   dictationBest: {},
+  grammarDone: {},
 };
 
 let state: AppState = initial;
@@ -209,6 +212,13 @@ export function saveDictationScore(id: string, accuracy: number) {
   setState((s) => ({
     ...s,
     dictationBest: { ...s.dictationBest, [id]: Math.max(accuracy, s.dictationBest[id] ?? 0) },
+  }));
+}
+
+export function saveGrammarScore(id: string, score: number) {
+  setState((s) => ({
+    ...s,
+    grammarDone: { ...s.grammarDone, [id]: Math.max(score, s.grammarDone?.[id] ?? 0) },
   }));
 }
 

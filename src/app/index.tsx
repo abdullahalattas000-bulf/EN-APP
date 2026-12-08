@@ -22,7 +22,7 @@ const SECTIONS: Section[] = [
   { title: 'قوائمي', subtitle: 'الكلمات اللي حفظتها', icon: '🗂️', color: Palette.orange, fg: Palette.ink, href: '/lists' },
   { title: 'الكتابة', subtitle: 'تصحيح وإملاء و Pop Quiz', icon: '✍️', color: Palette.white, fg: Palette.ink, href: '/writing' },
   { title: 'الصق نصك', subtitle: 'أي مقال يصير درس', icon: '📋', color: Palette.coral, fg: Palette.ink, href: '/reading/paste' },
-  { title: 'القواعد', subtitle: 'قريبًا', icon: '📐', color: Palette.surface, fg: Palette.white },
+  { title: 'القواعد', subtitle: 'شرح بسيط وأمثلة وأسئلة', icon: '📐', color: Palette.lime, fg: Palette.ink, href: '/grammar' },
   { title: 'المحادثة', subtitle: 'لاحقًا', icon: '🎙️', color: Palette.surface, fg: Palette.white },
 ];
 
