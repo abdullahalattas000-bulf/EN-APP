@@ -41,9 +41,15 @@ export function Quiz({ questions, title = 'أسئلة الفهم' }: { questions
                 disabled={!!chosen}
                 onPress={() => setPicked((p) => p.map((x, j) => (j === i ? o : x)))}
                 style={[styles.option, style]}>
-                <EText style={[styles.optionText, (chosen && isRight) || chosen === o ? { color: Palette.ink } : null]}>
-                  {o}
-                </EText>
+                {/[\u0600-\u06FF]/.test(o) ? (
+                  <AText style={[styles.optionText, (chosen && isRight) || chosen === o ? { color: Palette.ink } : null]}>
+                    {o}
+                  </AText>
+                ) : (
+                  <EText style={[styles.optionText, (chosen && isRight) || chosen === o ? { color: Palette.ink } : null]}>
+                    {o}
+                  </EText>
+                )}
               </Pressable>
             );
           })}

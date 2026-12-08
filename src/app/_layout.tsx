@@ -48,6 +48,11 @@ export default function RootLayout() {
             <Stack.Screen name="lists/index" options={{ headerShown: false }} />
             <Stack.Screen name="cards/index" options={{ headerShown: false }} />
             <Stack.Screen name="listening/index" options={{ title: 'الاستماع' }} />
+            <Stack.Screen name="writing/index" options={{ title: 'الكتابة' }} />
+            <Stack.Screen name="writing/free" options={{ title: 'كتابة حرة' }} />
+            <Stack.Screen name="writing/dictation" options={{ title: 'إملاء من السماع' }} />
+            <Stack.Screen name="writing/quiz" options={{ title: 'Pop Quiz' }} />
+            <Stack.Screen name="settings" options={{ title: 'الإعدادات' }} />
             <Stack.Screen name="listening/[id]" options={{ title: 'الاستماع' }} />
             <Stack.Screen name="cards/review" options={{ title: 'المراجعة' }} />
           </Stack>

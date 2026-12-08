@@ -31,6 +31,15 @@ export interface SavedWord {
   addedAt: string;
 }
 
+export interface WritingSubmission {
+  id: string;
+  prompt: string;
+  text: string;
+  review?: unknown;
+  score?: number;
+  date: string;
+}
+
 export interface AppState {
   level: Level | null;
   placementHistory: PlacementResult[];
@@ -38,6 +47,11 @@ export interface AppState {
   words: SavedWord[];
   myTexts: ReadingText[];
   translationCache: Record<string, string>;
+  /** Claude API key, stored only on this device. */
+  apiKey: string;
+  writing: WritingSubmission[];
+  lastPopQuiz: string | null;
+  dictationBest: Record<string, number>;
 }
 
 const STORAGE_KEY = 'enapp-state-v1';
@@ -50,6 +64,10 @@ const initial: AppState = {
   words: [],
   myTexts: [],
   translationCache: {},
+  apiKey: '',
+  writing: [],
+  lastPopQuiz: null,
+  dictationBest: {},
 };
 
 let state: AppState = initial;
@@ -173,6 +191,25 @@ export function addMyText(text: ReadingText) {
 
 export function deleteMyText(id: string) {
   setState((s) => ({ ...s, myTexts: s.myTexts.filter((t) => t.id !== id) }));
+}
+
+export function setApiKey(apiKey: string) {
+  setState((s) => ({ ...s, apiKey: apiKey.trim() }));
+}
+
+export function saveWriting(sub: Omit<WritingSubmission, 'id' | 'date'>) {
+  setState((s) => ({ ...s, writing: [{ ...sub, id: newId(), date: new Date().toISOString() }, ...s.writing].slice(0, 50) }));
+}
+
+export function markPopQuiz() {
+  setState((s) => ({ ...s, lastPopQuiz: new Date().toISOString() }));
+}
+
+export function saveDictationScore(id: string, accuracy: number) {
+  setState((s) => ({
+    ...s,
+    dictationBest: { ...s.dictationBest, [id]: Math.max(accuracy, s.dictationBest[id] ?? 0) },
+  }));
 }
 
 export function cacheTranslation(key: string, value: string) {

@@ -8,6 +8,7 @@ import { containsWord, diffLetters, diffWords, spellingCorrect, wordAccuracy, ty
 import { findExamples } from '@/lib/examples';
 import { speak } from '@/lib/speech';
 import { formatInterval, isDue, isNew, pickExercise, preview, Rating, type Exercise, type Grade } from '@/lib/srs';
+import { AIError, checkSentence, hasApiKey, type SentenceCheck } from '@/lib/ai';
 import { getState, reviewWord, setSentenceAr, useAppState, type SavedWord } from '@/lib/store';
 import { translate } from '@/lib/translate';
 
@@ -166,7 +167,11 @@ function CardView({
         <AText style={[styles.fbTitle, { color: used ? Palette.lime : Palette.coral }]}>
           {used ? '✓ استخدمت الكلمة في جملتك' : `✗ جملتك ما فيها كلمة ${word.word}`}
         </AText>
-        <AText style={styles.mutedSmall}>تصحيح الجملة بالذكاء الاصطناعي بيجي في مرحلة الكتابة. قارنها الحين مع المثال تحت.</AText>
+        {hasApiKey() ? (
+          <AICheck word={word} sentence={typed} />
+        ) : (
+          <AText style={styles.mutedSmall}>أضف مفتاح Claude من الإعدادات عشان يصحح جملتك. قارنها الحين مع المثال تحت.</AText>
+        )}
       </View>
     );
   }
@@ -251,6 +256,32 @@ function CardView({
         <Button variant="ghost" small title="ما أعرفها" onPress={() => setRevealed(true)} />
       ) : null}
     </>
+  );
+}
+
+function AICheck({ word, sentence }: { word: SavedWord; sentence: string }) {
+  const [res, setRes] = useState<SentenceCheck | null>(null);
+  const [err, setErr] = useState<string | null>(null);
+  useEffect(() => {
+    let cancelled = false;
+    checkSentence(word.word, word.translation, sentence)
+      .then((r) => !cancelled && setRes(r))
+      .catch((e) => !cancelled && setErr(e instanceof AIError ? e.message : 'ما قدرنا نصحح الجملة.'));
+    return () => {
+      cancelled = true;
+    };
+  }, [word, sentence]);
+  if (err) return <AText style={{ color: Palette.coral }}>{err}</AText>;
+  if (!res) return <AText style={styles.mutedSmall}>Claude يراجع جملتك…</AText>;
+  const good = res.correct && res.uses_word_correctly;
+  return (
+    <View style={{ gap: 4 }}>
+      <AText style={{ color: good ? Palette.lime : Palette.yellow, fontWeight: '800' }}>
+        {good ? '✓ جملتك صحيحة' : '✎ تصحيح:'}
+      </AText>
+      {!good ? <EText style={{ color: Palette.lime }}>{res.corrected}</EText> : null}
+      <AText style={styles.mutedSmall}>{res.explanation_ar}</AText>
+    </View>
   );
 }
 
