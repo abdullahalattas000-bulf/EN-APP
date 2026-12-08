@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { Palette, Radius, Spacing } from '@/constants/theme';
@@ -14,11 +14,26 @@ export interface QuizQuestion {
 }
 
 /** Multiple-choice questions with instant feedback (green = right, red = your wrong pick). */
-export function Quiz({ questions, title = 'أسئلة الفهم' }: { questions: QuizQuestion[]; title?: string }) {
+export function Quiz({
+  questions,
+  title = 'أسئلة الفهم',
+  onFinish,
+}: {
+  questions: QuizQuestion[];
+  title?: string;
+  onFinish?: (correct: number, total: number) => void;
+}) {
   const shuffled = useMemo(() => questions.map((q) => shuffle(q.options)), [questions]);
   const [picked, setPicked] = useState<(string | null)[]>(() => questions.map(() => null));
   const answered = picked.filter(Boolean).length;
   const correct = picked.filter((p, i) => p === questions[i].options[0]).length;
+  const reported = useRef(false);
+  useEffect(() => {
+    if (!reported.current && answered === questions.length && questions.length) {
+      reported.current = true;
+      onFinish?.(correct, questions.length);
+    }
+  }, [answered, correct, questions.length, onFinish]);
 
   return (
     <Card>

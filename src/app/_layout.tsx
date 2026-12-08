@@ -55,6 +55,8 @@ export default function RootLayout() {
             <Stack.Screen name="settings" options={{ title: 'الإعدادات' }} />
             <Stack.Screen name="listening/[id]" options={{ title: 'الاستماع' }} />
             <Stack.Screen name="cards/review" options={{ title: 'المراجعة' }} />
+            <Stack.Screen name="grammar/index" options={{ title: '' }} />
+            <Stack.Screen name="grammar/[id]" options={{ title: 'درس' }} />
           </Stack>
           <BottomNav />
         </View>
