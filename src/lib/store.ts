@@ -5,6 +5,7 @@ import { useSyncExternalStore } from 'react';
 
 import type { ReadingText } from '../content/reading-texts';
 import type { Level, PlacementResult } from './placement';
+import { review, type Grade, type StoredCard } from './srs';
 import { normalizeWord } from './text';
 
 export interface WordList {
@@ -20,6 +21,10 @@ export interface SavedWord {
   translation: string;
   /** The sentence the word was found in. */
   sentence: string;
+  /** Arabic translation of that sentence, when known. */
+  sentenceAr?: string;
+  /** Spaced-repetition state; missing = new card. */
+  card?: StoredCard;
   /** Where it came from, e.g. a reading text id. */
   sourceId?: string;
   sourceTitle?: string;
@@ -141,6 +146,17 @@ export function addWord(input: Omit<SavedWord, 'id' | 'addedAt'>) {
     if (exists) return s;
     return { ...s, words: [{ ...input, id: newId(), addedAt: new Date().toISOString() }, ...s.words] };
   });
+}
+
+export function reviewWord(id: string, grade: Grade, now = new Date()) {
+  setState((s) => ({
+    ...s,
+    words: s.words.map((w) => (w.id === id ? { ...w, card: review(w.card, grade, now) } : w)),
+  }));
+}
+
+export function setSentenceAr(id: string, sentenceAr: string) {
+  setState((s) => ({ ...s, words: s.words.map((w) => (w.id === id ? { ...w, sentenceAr } : w)) }));
 }
 
 export function removeWord(id: string) {

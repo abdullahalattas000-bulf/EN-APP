@@ -16,10 +16,10 @@ interface Section {
 
 const SECTIONS: Section[] = [
   { title: 'القراءة', subtitle: 'اضغط أي كلمة تترجمها', icon: '📖', color: Palette.yellow, fg: Palette.ink, href: '/reading' },
-  { title: 'قوائمي', subtitle: 'الكلمات اللي حفظتها', icon: '🗂️', color: Palette.lime, fg: Palette.ink, href: '/lists' },
+  { title: 'الفلاش كاردز', subtitle: 'راجع كلماتك', icon: '🃏', color: Palette.lime, fg: Palette.ink, href: '/cards' },
+  { title: 'قوائمي', subtitle: 'الكلمات اللي حفظتها', icon: '🗂️', color: Palette.orange, fg: Palette.ink, href: '/lists' },
   { title: 'الصق نصك', subtitle: 'أي مقال يصير درس', icon: '📋', color: Palette.coral, fg: Palette.ink, href: '/reading/paste' },
   { title: 'الاستماع', subtitle: 'قريبًا', icon: '🎧', color: Palette.surface, fg: Palette.white },
-  { title: 'الفلاش كاردز', subtitle: 'قريبًا', icon: '🃏', color: Palette.surface, fg: Palette.white },
   { title: 'الكتابة', subtitle: 'قريبًا', icon: '✍️', color: Palette.surface, fg: Palette.white },
   { title: 'القواعد', subtitle: 'قريبًا', icon: '📐', color: Palette.surface, fg: Palette.white },
   { title: 'المحادثة', subtitle: 'لاحقًا', icon: '🎙️', color: Palette.surface, fg: Palette.white },

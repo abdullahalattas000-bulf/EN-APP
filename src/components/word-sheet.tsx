@@ -63,7 +63,15 @@ export function WordSheet({ visible, word, sentence, sentenceAr, glossary, sourc
 
   const onAdd = () => {
     if (!wordTr.value) return;
-    addWord({ listId, word: normalizeWord(word), translation: wordTr.value, sentence, sourceId, sourceTitle });
+    addWord({
+      listId,
+      word: normalizeWord(word),
+      translation: wordTr.value,
+      sentence,
+      sentenceAr: sentenceAr ?? sentenceTr.value ?? undefined,
+      sourceId,
+      sourceTitle,
+    });
   };
 
   const onCreateList = () => {
