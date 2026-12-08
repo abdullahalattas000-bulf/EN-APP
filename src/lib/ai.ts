@@ -8,6 +8,8 @@ import Anthropic from '@anthropic-ai/sdk';
 import { getState } from './store';
 
 const MODEL = 'claude-opus-5-5';
+/** Fast, low-cost model for live conversation turns. */
+const FAST_MODEL = 'claude-haiku-5-5';
 
 export class AIError extends Error {}
 
@@ -26,6 +28,24 @@ Explain every point in simple Arabic (Saudi-friendly Modern Standard Arabic, sho
 Quote English words and corrections in English. Be encouraging but honest.
 Focus on the mistakes Arabic speakers typically make (articles, verb tenses, prepositions, word order, spelling).`;
 
+function toAIError(e: unknown): unknown {
+  if (e instanceof Anthropic.AuthenticationError) return new AIError('مفتاح Claude غير صحيح. راجعه في الإعدادات.');
+  if (e instanceof Anthropic.PermissionDeniedError) return new AIError('المفتاح ما عنده صلاحية. تأكد إن عندك رصيد في Console.');
+  if (e instanceof Anthropic.RateLimitError) return new AIError('طلبات كثيرة. جرّب بعد دقيقة.');
+  if (e instanceof Anthropic.APIConnectionError) return new AIError('ما قدرنا نتصل بـ Claude. تأكد من الإنترنت.');
+  if (e instanceof Anthropic.APIError) return new AIError(`خطأ من Claude (${e.status}).`);
+  return e;
+}
+
+function readJSON<T>(response: { stop_reason: string | null; content: { type: string }[] }, what: string): T {
+  if (response.stop_reason === 'refusal') throw new AIError(`ما قدر Claude ${what}.`);
+  if (response.stop_reason === 'max_tokens') throw new AIError('الرد طويل مرة. جرّب جزء أقصر.');
+  const text = response.content.find((b) => b.type === 'text') as { type: 'text'; text: string } | undefined;
+  if (!text) throw new AIError('ما وصل رد من Claude.');
+  return JSON.parse(text.text) as T;
+}
+
+/** Careful work (writing review): Opus, with server-side fallback if it is overloaded. */
 async function askJSON<T>(prompt: string, schema: Record<string, unknown>, maxTokens = 4000): Promise<T> {
   let response;
   try {
@@ -39,17 +59,32 @@ async function askJSON<T>(prompt: string, schema: Record<string, unknown>, maxTo
       messages: [{ role: 'user', content: prompt }],
     });
   } catch (e) {
-    if (e instanceof Anthropic.AuthenticationError) throw new AIError('مفتاح Claude غير صحيح. راجعه في الإعدادات.');
-    if (e instanceof Anthropic.RateLimitError) throw new AIError('طلبات كثيرة. جرّب بعد دقيقة.');
-    if (e instanceof Anthropic.APIConnectionError) throw new AIError('ما قدرنا نتصل بـ Claude. تأكد من الإنترنت.');
-    if (e instanceof Anthropic.APIError) throw new AIError(`خطأ من Claude (${e.status}).`);
-    throw e;
+    throw toAIError(e);
   }
-  if (response.stop_reason === 'refusal') throw new AIError('ما قدر Claude يراجع هذا النص.');
-  if (response.stop_reason === 'max_tokens') throw new AIError('النص طويل مرة. جرّب جزء أقصر.');
-  const text = response.content.find((b) => b.type === 'text');
-  if (!text || text.type !== 'text') throw new AIError('ما وصل رد من Claude.');
-  return JSON.parse(text.text) as T;
+  return readJSON<T>(response, 'يراجع هذا النص');
+}
+
+/** Fast, cheap turns (live conversation): Haiku, thinking off for low latency. */
+async function chatJSON<T>(
+  system: string,
+  messages: { role: 'user' | 'assistant'; content: string }[],
+  schema: Record<string, unknown>,
+  maxTokens = 1200,
+): Promise<T> {
+  let response;
+  try {
+    response = await client().messages.create({
+      model: FAST_MODEL,
+      max_tokens: maxTokens,
+      thinking: { type: 'disabled' },
+      system,
+      output_config: { effort: 'low', format: { type: 'json_schema', schema } },
+      messages,
+    });
+  } catch (e) {
+    throw toAIError(e);
+  }
+  return readJSON<T>(response, 'يرد على هذا');
 }
 
 export type IssueType = 'spelling' | 'grammar' | 'word_choice' | 'structure' | 'punctuation';
@@ -138,4 +173,58 @@ ${sentence}
     },
     1500,
   );
+}
+
+// ---------------- Speaking practice ----------------
+
+export interface ChatTurn {
+  role: 'user' | 'assistant';
+  text: string;
+}
+
+export interface ConversationReply {
+  reply: string;
+  correction: { needed: boolean; corrected: string; explanation_ar: string };
+  suggestions: string[];
+  reply_ar: string;
+}
+
+const conversationSchema = {
+  type: 'object',
+  additionalProperties: false,
+  required: ['reply', 'reply_ar', 'correction', 'suggestions'],
+  properties: {
+    reply: { type: 'string', description: 'Your spoken reply in English: 1-3 short sentences, ending with a question that keeps the conversation going' },
+    reply_ar: { type: 'string', description: 'Arabic translation of reply' },
+    correction: {
+      type: 'object',
+      additionalProperties: false,
+      required: ['needed', 'corrected', 'explanation_ar'],
+      properties: {
+        needed: { type: 'boolean', description: "true only if the learner's last message had a real mistake" },
+        corrected: { type: 'string', description: "The learner's last message, corrected (natural English). Empty if not needed" },
+        explanation_ar: { type: 'string', description: 'One short sentence in Arabic. Empty if not needed' },
+      },
+    },
+    suggestions: {
+      type: 'array',
+      items: { type: 'string' },
+      description: '2 short example answers the learner could say next, at their level',
+    },
+  },
+};
+
+export function conversationTurn(scenario: string, level: string, history: ChatTurn[]): Promise<ConversationReply> {
+  const system = `You are a friendly English conversation partner for an Arabic speaker from Saudi Arabia at CEFR level ${level}.
+Scenario: ${scenario}
+Stay in the scenario and play your role naturally. Speak at the learner's level: short sentences, common words${
+    /^A/.test(level) ? ', very simple grammar' : ''
+  }. Your reply is read aloud, so no lists, emojis or markdown.
+The learner's messages come from speech recognition, so ignore missing punctuation and capital letters; only correct real grammar or word-choice mistakes.`;
+  const messages =
+    history.length === 0
+      ? [{ role: 'user' as const, content: '(The learner is ready. Start the conversation with a short greeting and an easy question. correction.needed = false.)' }]
+      : history.map((t) => ({ role: t.role, content: t.text }));
+  if (messages[0].role === 'assistant') messages.unshift({ role: 'user', content: '(Start.)' });
+  return chatJSON<ConversationReply>(system, messages, conversationSchema);
 }

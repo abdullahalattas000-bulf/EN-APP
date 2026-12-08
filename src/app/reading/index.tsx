@@ -22,7 +22,10 @@ export default function ReadingList() {
     <Screen withNav>
       <Row style={{ justifyContent: 'space-between', alignItems: 'flex-end' }}>
         <Heading sub={userLevel ? `مستواك ${userLevel}` : 'نصوص حسب المستوى'}>القراءة</Heading>
-        <Button small title="+ الصق نصك" onPress={() => router.push('/reading/paste')} />
+        <Row style={{ gap: Spacing.sm }}>
+          <Button small variant="secondary" title="VOA" onPress={() => router.push('/reading/voa')} />
+          <Button small title="+ الصق نصك" onPress={() => router.push('/reading/paste')} />
+        </Row>
       </Row>
 
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chips}>
@@ -37,7 +40,7 @@ export default function ReadingList() {
       ) : null}
 
       {texts.map((t) => {
-        const c = t.category === 'mine' ? { bg: Palette.surface2, fg: Palette.white } : LevelColors[t.level];
+        const c = t.category === 'mine' || t.category === 'voa' ? { bg: Palette.surface2, fg: Palette.white } : LevelColors[t.level];
         return (
           <Link key={t.id} href={{ pathname: '/reading/[id]', params: { id: t.id } }} asChild>
             <Pressable>
