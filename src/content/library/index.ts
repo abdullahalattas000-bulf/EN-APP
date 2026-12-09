@@ -10,6 +10,8 @@ import listeningB2 from './listening-b2';
 import listeningB2b from './listening-b2b';
 import listeningC1 from './listening-c1';
 import listeningC1b from './listening-c1b';
+import listeningC2 from './listening-c2';
+import listeningC2b from './listening-c2b';
 import { parseListening, parseReading } from './parse';
 import readingA1 from './reading-a1';
 import readingA2 from './reading-a2';
@@ -38,6 +40,8 @@ const LISTENING_RAW: [Level, string][] = [
   ['B2', listeningB2b],
   ['C1', listeningC1],
   ['C1', listeningC1b],
+  ['C2', listeningC2],
+  ['C2', listeningC2b],
 ];
 
 export const LIBRARY_READING: ReadingText[] = READING_RAW.flatMap(([level, raw]) => parseReading(raw, level));
