@@ -1,9 +1,9 @@
 import { router } from 'expo-router';
 import { useEffect, useMemo, useState } from 'react';
-import { StyleSheet, Text, TextInput, View } from 'react-native';
+import { StyleSheet, TextInput, View } from 'react-native';
 
 import { InteractiveText } from '@/components/interactive-text';
-import { AText, Button, Card, Chip, EText, Row, Screen } from '@/components/ui';
+import { AText, Button, Card, Chip, EText, Row, Screen, FontText } from '@/components/ui';
 import { Colors, Palette, Radius, Spacing } from '@/constants/theme';
 import { diffWords, wordAccuracy } from '@/lib/compare';
 import { pickDictation } from '@/lib/dictation';
@@ -110,13 +110,13 @@ export default function Dictation() {
             دقتك {Math.round(acc * 100)}%
           </AText>
           <AText style={styles.mutedSmall}>أخضر = صح · أحمر = فاتتك · مشطوب = زيادة أو غلط</AText>
-          <Text style={styles.diff}>
+          <FontText script="en" style={styles.diff}>
             {diffWords(item.en, typed).map((p, k) => (
-              <Text key={k} style={p.kind === 'ok' ? styles.ok : p.kind === 'missing' ? styles.missing : styles.wrong}>
+              <FontText script="en" key={k} style={p.kind === 'ok' ? styles.ok : p.kind === 'missing' ? styles.missing : styles.wrong}>
                 {p.text}{' '}
-              </Text>
+              </FontText>
             ))}
-          </Text>
+          </FontText>
         </Card>
       ) : null}
 

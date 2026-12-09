@@ -1,8 +1,8 @@
 import { router } from 'expo-router';
 import { useMemo, useRef, useState } from 'react';
-import { ScrollView, StyleSheet, Text, TextInput, View, type ScrollViewInstance } from 'react-native';
+import { ScrollView, StyleSheet, TextInput, View, type ScrollViewInstance } from 'react-native';
 
-import { AText, Button, Card, Chip, EText, LevelBadge, Row, Screen } from '@/components/ui';
+import { AText, Button, Card, Chip, EText, LevelBadge, Row, Screen, FontText } from '@/components/ui';
 import { WRITING_PROMPTS, type WritingPrompt } from '@/content/writing-prompts';
 import { Colors, Palette, Radius, Spacing } from '@/constants/theme';
 import { AIError, hasApiKey, reviewWriting, type IssueType, type WritingReview } from '@/lib/ai';
@@ -181,22 +181,22 @@ function ReviewView({ text, review }: { text: string; review: WritingReview }) {
 
       <Card>
         <AText style={styles.h2}>نصك مع الأخطاء</AText>
-        <Text style={styles.marked}>
+        <FontText script="en" style={styles.marked}>
           {parts.map((p, i) =>
             p.issue >= 0 ? (
-              <Text
+              <FontText script="en"
                 key={i}
                 style={{
                   backgroundColor: ISSUE[review.issues[p.issue].type].color,
                   color: Palette.ink,
                 }}>
                 {p.text}
-              </Text>
+              </FontText>
             ) : (
-              <Text key={i}>{p.text}</Text>
+              <FontText script="en" key={i}>{p.text}</FontText>
             ),
           )}
-        </Text>
+        </FontText>
       </Card>
 
       {review.issues.length ? (
@@ -210,9 +210,9 @@ function ReviewView({ text, review }: { text: string; review: WritingReview }) {
                 </View>
               </Row>
               <EText style={styles.issueLine}>
-                <Text style={styles.strike}>{iss.original}</Text>
+                <FontText script="en" style={styles.strike}>{iss.original}</FontText>
                 {'  →  '}
-                <Text style={styles.fixed}>{iss.correction}</Text>
+                <FontText script="en" style={styles.fixed}>{iss.correction}</FontText>
               </EText>
               <AText style={styles.explain}>{iss.explanation_ar}</AText>
             </View>

@@ -15,16 +15,32 @@ import {
 
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { fontFor, USES_FONT_FACE } from '@/lib/fonts';
 import { Colors, LevelColors, MaxContentWidth, NavClearance, Palette, Radius, Spacing } from '@/constants/theme';
+
+const ARABIC = /[\u0600-\u06FF]/;
+
+/** iOS / Android: pick the Almarai or Inter file for the style's weight (web uses one CSS family). */
+export function withFont(style: StyleProp<TextStyle>, script: 'ar' | 'en'): StyleProp<TextStyle> {
+  if (USES_FONT_FACE) return style;
+  const flat = StyleSheet.flatten(style) ?? {};
+  if (flat.fontFamily) return style;
+  return [style, { fontFamily: fontFor(flat.fontWeight, script), fontWeight: 'normal' }];
+}
+
+/** Plain text in the app font. `script` decides Arabic (Almarai) or English (Inter) on mobile. */
+export function FontText({ style, script = 'en', ...props }: TextProps & { script?: 'ar' | 'en' }) {
+  return <Text {...props} style={withFont(style, script)} />;
+}
 
 /** Arabic UI text: right-aligned, RTL. */
 export function AText({ style, ...props }: TextProps) {
-  return <Text {...props} style={[styles.ar, style]} />;
+  return <Text {...props} style={withFont([styles.ar, style], 'ar')} />;
 }
 
 /** English text: left-aligned, LTR. */
 export function EText({ style, ...props }: TextProps) {
-  return <Text {...props} style={[styles.en, style]} />;
+  return <Text {...props} style={withFont([styles.en, style], 'en')} />;
 }
 
 /** Big bold screen heading, like the reference designs. */
@@ -116,7 +132,7 @@ export function Button({
       {loading ? (
         <ActivityIndicator color={v.fg} />
       ) : (
-        <Text style={[styles.buttonText, small && styles.buttonTextSmall, { color: v.fg }]}>{title}</Text>
+        <Text style={withFont([styles.buttonText, small && styles.buttonTextSmall, { color: v.fg }], ARABIC.test(title) ? 'ar' : 'en')}>{title}</Text>
       )}
     </Pressable>
   );
@@ -149,7 +165,7 @@ export function Chip({
     <Pressable
       onPress={onPress}
       style={[styles.chip, selected && { backgroundColor: selectedColor, borderColor: selectedColor }]}>
-      <Text style={[styles.chipText, selected && { color: dark ? Palette.white : Palette.ink, fontWeight: '700' }]}>
+      <Text style={withFont([styles.chipText, selected && { color: dark ? Palette.white : Palette.ink, fontWeight: '700' }], ARABIC.test(label) ? 'ar' : 'en')}>
         {label}
       </Text>
     </Pressable>
@@ -163,7 +179,7 @@ export function LevelBadge({ level, inverted }: { level: string; inverted?: bool
   const fg = inverted ? Palette.white : c.fg;
   return (
     <View style={[styles.badge, { backgroundColor: bg }]}>
-      <Text style={[styles.badgeText, { color: fg }]}>{level}</Text>
+      <Text style={withFont([styles.badgeText, { color: fg }], 'en')}>{level}</Text>
     </View>
   );
 }

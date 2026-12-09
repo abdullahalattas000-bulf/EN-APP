@@ -1,8 +1,8 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
-import { StyleSheet, Text, TextInput, View } from 'react-native';
+import { StyleSheet, TextInput, View } from 'react-native';
 
-import { AText, Button, Card, EText, Row, Screen } from '@/components/ui';
+import { AText, Button, Card, EText, Row, Screen, FontText } from '@/components/ui';
 import { Colors, Palette, Radius, Spacing } from '@/constants/theme';
 import { containsWord, diffLetters, diffWords, spellingCorrect, wordAccuracy, type DiffPart } from '@/lib/compare';
 import { findExamples } from '@/lib/examples';
@@ -71,7 +71,7 @@ export default function Review() {
     return (
       <Screen>
         <Card color={Palette.lime} style={{ alignItems: 'center', padding: Spacing.xxl }}>
-          <Text style={{ fontSize: 56 }}>🎉</Text>
+          <FontText script="en" style={{ fontSize: 56 }}>🎉</FontText>
           <AText style={[styles.h1, { color: Palette.ink, textAlign: 'center' }]}>خلصت المراجعة!</AText>
           <AText style={{ color: Palette.ink, textAlign: 'center' }}>
             راجعت {done} كارد{again ? `، و ${again} منها بترجع لك قريب` : ''}.
@@ -300,14 +300,14 @@ function SentenceBox({ en, ar, label }: { en: string; ar?: string; label: string
 
 function DiffLine({ parts, joiner }: { parts: DiffPart[]; joiner: string }) {
   return (
-    <Text style={styles.diffLine}>
+    <FontText script="en" style={styles.diffLine}>
       {parts.map((p, i) => (
-        <Text key={i} style={p.kind === 'ok' ? styles.diffOk : p.kind === 'missing' ? styles.diffMissing : styles.diffWrong}>
+        <FontText script="en" key={i} style={p.kind === 'ok' ? styles.diffOk : p.kind === 'missing' ? styles.diffMissing : styles.diffWrong}>
           {p.text}
           {joiner && i < parts.length - 1 ? joiner : ''}
-        </Text>
+        </FontText>
       ))}
-    </Text>
+    </FontText>
   );
 }
 

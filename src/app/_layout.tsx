@@ -7,6 +7,7 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { BottomNav } from '@/components/bottom-nav';
 import { Colors } from '@/constants/theme';
+import { useAppFonts } from '@/lib/fonts';
 import { loadStore, useStoreLoaded } from '@/lib/store';
 
 SplashScreen.preventAutoHideAsync().catch(() => {});
@@ -17,11 +18,17 @@ const theme = {
 };
 
 export default function RootLayout() {
-  const loaded = useStoreLoaded();
+  const storeLoaded = useStoreLoaded();
+  const fontsLoaded = useAppFonts();
+  const loaded = storeLoaded && fontsLoaded;
 
   useEffect(() => {
-    loadStore().finally(() => SplashScreen.hideAsync().catch(() => {}));
+    loadStore();
   }, []);
+
+  useEffect(() => {
+    if (loaded) SplashScreen.hideAsync().catch(() => {});
+  }, [loaded]);
 
   if (!loaded) return null;
 
