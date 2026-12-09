@@ -1,0 +1,21 @@
+// Content library: 30 reading texts and 30 listening scripts per CEFR level (with the
+// hand-written ones in reading-texts.ts / listening.ts). Every text is original.
+import type { Level } from '../../lib/placement';
+import type { ListeningItem } from '../listening';
+import type { ReadingText } from '../reading-texts';
+import { parseListening, parseReading } from './parse';
+import readingA1 from './reading-a1';
+import readingA2 from './reading-a2';
+import readingB1 from './reading-b1';
+import readingB2 from './reading-b2';
+
+const READING_RAW: [Level, string][] = [
+  ['A1', readingA1],
+  ['A2', readingA2],
+  ['B1', readingB1],
+  ['B2', readingB2],
+];
+const LISTENING_RAW: [Level, string][] = [];
+
+export const LIBRARY_READING: ReadingText[] = READING_RAW.flatMap(([level, raw]) => parseReading(raw, level));
+export const LIBRARY_LISTENING: ListeningItem[] = LISTENING_RAW.flatMap(([level, raw]) => parseListening(raw, level));

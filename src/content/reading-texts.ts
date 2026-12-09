@@ -1,4 +1,5 @@
 import type { Level } from '../lib/placement';
+import { LIBRARY_READING } from './library';
 
 export interface Sentence {
   en: string;
@@ -33,7 +34,7 @@ export const CATEGORIES: Record<string, string> = {
 };
 
 // Original texts written for this app (no third-party copyright).
-export const READING_TEXTS: ReadingText[] = [
+const HANDWRITTEN: ReadingText[] = [
   {
     id: 'a1-my-day',
     title: 'My Day',
@@ -198,3 +199,5 @@ export const READING_TEXTS: ReadingText[] = [
     },
   },
 ];
+
+export const READING_TEXTS: ReadingText[] = [...HANDWRITTEN, ...LIBRARY_READING];

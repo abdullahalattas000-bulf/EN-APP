@@ -1,4 +1,5 @@
 import type { Level } from '../lib/placement';
+import { LIBRARY_LISTENING } from './library';
 import type { Sentence } from './reading-texts';
 
 export interface ListeningLine {
@@ -28,7 +29,7 @@ export interface ListeningItem {
 
 // Original scripts written for this app, read aloud by the device voice.
 // (VOA Learning English audio will be added once we can import it; see docs/PLAN.md.)
-export const LISTENING: ListeningItem[] = [
+const HANDWRITTEN: ListeningItem[] = [
   {
     id: 'l-a1-cafe',
     title: 'At the Café',
@@ -185,3 +186,5 @@ export const LISTENING: ListeningItem[] = [
     ],
   },
 ];
+
+export const LISTENING: ListeningItem[] = [...HANDWRITTEN, ...LIBRARY_LISTENING];
