@@ -1,5 +1,6 @@
 import { router, usePathname, type Href } from 'expo-router';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { FontText } from '@/components/ui';
+import { Pressable, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Palette, Radius, Spacing } from '@/constants/theme';
@@ -34,8 +35,8 @@ export function BottomNav() {
               accessibilityLabel={item.label}
               onPress={() => !active && router.navigate(item.href)}
               style={[styles.item, active && styles.itemActive]}>
-              <Text style={styles.icon}>{item.icon}</Text>
-              {active ? <Text style={styles.label}>{item.label}</Text> : null}
+              <FontText script="ar" style={styles.icon}>{item.icon}</FontText>
+              {active ? <FontText script="ar" style={styles.label}>{item.label}</FontText> : null}
             </Pressable>
           );
         })}

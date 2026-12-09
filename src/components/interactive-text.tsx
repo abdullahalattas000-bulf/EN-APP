@@ -1,11 +1,11 @@
 import { memo } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
 import type { Sentence } from '@/content/reading-texts';
 import { Colors, Palette, Radius, Spacing } from '@/constants/theme';
 import { normalizeWord, tokenAtChar, tokenize } from '@/lib/text';
 
-import { AText } from './ui';
+import { AText, FontText } from './ui';
 
 export interface WordSelection {
   word: string;
@@ -47,7 +47,7 @@ export const InteractiveText = memo(function InteractiveText({
     <View style={{ gap: Spacing.lg }}>
       {paragraphs.map((sentences, p) => (
         <View key={p} style={{ gap: Spacing.xs }}>
-          <Text style={paragraphStyle}>
+          <FontText script="en" style={paragraphStyle}>
             {sentences.map((s, si) => {
               const inSelectedSentence = selection?.paragraph === p && selection.sentence === si;
               const isSpoken = spoken?.paragraph === p && spoken.sentence === si;
@@ -55,18 +55,18 @@ export const InteractiveText = memo(function InteractiveText({
               let spokenToken = isSpoken ? tokenAtChar(tokens, spoken!.charIndex) : -1;
               if (spokenToken >= 0 && tokens[spokenToken].kind === 'space') spokenToken++;
               return (
-                <Text
+                <FontText script="en"
                   key={si}
                   style={inSelectedSentence ? styles.selectedSentence : isSpoken ? styles.spokenSentence : undefined}>
                   {tokens.map((t, ti) => {
-                    if (t.kind === 'space') return <Text key={ti}>{t.text}</Text>;
+                    if (t.kind === 'space') return <FontText script="en" key={ti}>{t.text}</FontText>;
                     const isSelected = inSelectedSentence && selection?.token === ti;
                     const isSaved = savedWords.has(normalizeWord(t.word));
                     const isSpokenWord = ti === spokenToken;
                     return (
-                      <Text key={ti}>
+                      <FontText script="en" key={ti}>
                         {t.before}
-                        <Text
+                        <FontText script="en"
                           suppressHighlighting
                           onPress={() => onWordPress({ word: t.word, paragraph: p, sentence: si, token: ti })}
                           style={[
@@ -77,16 +77,16 @@ export const InteractiveText = memo(function InteractiveText({
                             hidden && !isSelected && styles.hiddenWord,
                           ]}>
                           {t.word}
-                        </Text>
+                        </FontText>
                         {t.after}
-                      </Text>
+                      </FontText>
                     );
                   })}
                   {si < sentences.length - 1 ? ' ' : ''}
-                </Text>
+                </FontText>
               );
             })}
-          </Text>
+          </FontText>
           {paragraphTranslations?.[p] ? <AText style={styles.translation}>{paragraphTranslations[p]}</AText> : null}
         </View>
       ))}
