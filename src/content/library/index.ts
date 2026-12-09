@@ -8,12 +8,20 @@ import readingA1 from './reading-a1';
 import readingA2 from './reading-a2';
 import readingB1 from './reading-b1';
 import readingB2 from './reading-b2';
+import readingC1 from './reading-c1';
+import readingC1b from './reading-c1b';
+import readingC2 from './reading-c2';
+import readingC2b from './reading-c2b';
 
 const READING_RAW: [Level, string][] = [
   ['A1', readingA1],
   ['A2', readingA2],
   ['B1', readingB1],
   ['B2', readingB2],
+  ['C1', readingC1],
+  ['C1', readingC1b],
+  ['C2', readingC2],
+  ['C2', readingC2b],
 ];
 const LISTENING_RAW: [Level, string][] = [];
 
