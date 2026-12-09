@@ -3,6 +3,8 @@
 import type { Level } from '../../lib/placement';
 import type { ListeningItem } from '../listening';
 import type { ReadingText } from '../reading-texts';
+import listeningA1 from './listening-a1';
+import listeningA2 from './listening-a2';
 import { parseListening, parseReading } from './parse';
 import readingA1 from './reading-a1';
 import readingA2 from './reading-a2';
@@ -23,7 +25,10 @@ const READING_RAW: [Level, string][] = [
   ['C2', readingC2],
   ['C2', readingC2b],
 ];
-const LISTENING_RAW: [Level, string][] = [];
+const LISTENING_RAW: [Level, string][] = [
+  ['A1', listeningA1],
+  ['A2', listeningA2],
+];
 
 export const LIBRARY_READING: ReadingText[] = READING_RAW.flatMap(([level, raw]) => parseReading(raw, level));
 export const LIBRARY_LISTENING: ListeningItem[] = LISTENING_RAW.flatMap(([level, raw]) => parseListening(raw, level));
