@@ -5,6 +5,7 @@ import type { ListeningItem } from '../listening';
 import type { ReadingText } from '../reading-texts';
 import listeningA1 from './listening-a1';
 import listeningA2 from './listening-a2';
+import listeningB1 from './listening-b1';
 import { parseListening, parseReading } from './parse';
 import readingA1 from './reading-a1';
 import readingA2 from './reading-a2';
@@ -28,6 +29,7 @@ const READING_RAW: [Level, string][] = [
 const LISTENING_RAW: [Level, string][] = [
   ['A1', listeningA1],
   ['A2', listeningA2],
+  ['B1', listeningB1],
 ];
 
 export const LIBRARY_READING: ReadingText[] = READING_RAW.flatMap(([level, raw]) => parseReading(raw, level));
