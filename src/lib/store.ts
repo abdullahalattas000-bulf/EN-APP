@@ -7,6 +7,7 @@ import type { ReadingText } from '../content/reading-texts';
 import type { Level, PlacementResult } from './placement';
 import { review, type Grade, type StoredCard } from './srs';
 import { normalizeWord } from './text';
+import { answer, markKnown, unmaster, emptyProgress, type VocabProgress } from './vocab';
 import type { Cue } from './youtube';
 
 export interface WordList {
@@ -67,6 +68,8 @@ export interface AppState {
   videos: StudyVideo[];
   /** Finished speaking sessions count per scenario id. */
   speakingDone: Record<string, number>;
+  /** Words section progress, by vocab word id ("A1:apple"). */
+  vocab: Record<string, VocabProgress>;
 }
 
 const STORAGE_KEY = 'enapp-state-v1';
@@ -86,6 +89,7 @@ const initial: AppState = {
   grammarDone: {},
   videos: [],
   speakingDone: {},
+  vocab: {},
 };
 
 let state: AppState = initial;
@@ -247,6 +251,36 @@ export function deleteVideo(id: string) {
 
 export function markSpeaking(id: string) {
   setState((s) => ({ ...s, speakingDone: { ...s.speakingDone, [id]: (s.speakingDone?.[id] ?? 0) + 1 } }));
+}
+
+// ---------- Words section ----------
+
+function updateVocab(id: string, fn: (p: VocabProgress | undefined) => VocabProgress) {
+  setState((s) => ({ ...s, vocab: { ...s.vocab, [id]: fn(s.vocab?.[id]) } }));
+}
+
+export function answerVocab(id: string, correct: boolean, now = new Date()) {
+  updateVocab(id, (p) => answer(p, correct, now));
+}
+
+export function setVocabKnown(id: string, known: boolean) {
+  updateVocab(id, (p) => (known ? markKnown(p) : unmaster(p)));
+}
+
+export function addVocabSentence(id: string, sentence: string) {
+  const t = sentence.trim();
+  if (!t) return;
+  updateVocab(id, (p) => {
+    const base = p ?? emptyProgress();
+    return { ...base, mine: [...(base.mine ?? []).filter((x) => x !== t), t] };
+  });
+}
+
+export function removeVocabSentence(id: string, sentence: string) {
+  updateVocab(id, (p) => {
+    const base = p ?? emptyProgress();
+    return { ...base, mine: (base.mine ?? []).filter((x) => x !== sentence) };
+  });
 }
 
 export function cacheTranslation(key: string, value: string) {
