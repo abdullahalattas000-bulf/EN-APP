@@ -70,6 +70,10 @@ export default function RootLayout() {
             <Stack.Screen name="youtube/[id]" options={{ title: 'يوتيوب' }} />
             <Stack.Screen name="speaking/index" options={{ title: 'المحادثة' }} />
             <Stack.Screen name="speaking/[id]" options={{ title: 'المحادثة' }} />
+            <Stack.Screen name="words/index" options={{ title: '' }} />
+            <Stack.Screen name="words/[level]" options={{ title: 'الكلمات' }} />
+            <Stack.Screen name="words/word" options={{ title: 'كلمة' }} />
+            <Stack.Screen name="words/review" options={{ title: 'مذاكرة الكلمات' }} />
           </Stack>
           <BottomNav />
         </View>

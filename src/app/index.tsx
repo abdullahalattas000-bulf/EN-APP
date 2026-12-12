@@ -16,6 +16,7 @@ interface Section {
 }
 
 const SECTIONS: Section[] = [
+  { title: 'الكلمات', subtitle: 'أكسفورد من A1 إلى C2', icon: '🔤', color: Palette.orange, fg: Palette.ink, href: '/words' },
   { title: 'القراءة', subtitle: 'اضغط أي كلمة تترجمها', icon: '📖', color: Palette.yellow, fg: Palette.ink, href: '/reading' },
   { title: 'الفلاش كاردز', subtitle: 'راجع كلماتك', icon: '🃏', color: Palette.lime, fg: Palette.ink, href: '/cards' },
   { title: 'الاستماع', subtitle: 'محادثات مع تظليل الكلمات', icon: '🎧', color: Palette.purple, fg: Palette.white, href: '/listening' },
