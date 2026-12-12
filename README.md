@@ -34,3 +34,12 @@ npm run typecheck
 - `src/lib/` المنطق: اختبار المستوى، الترجمة، التخزين، النطق، تقسيم النص
 - `src/content/` بنك أسئلة الاختبار ونصوص القراءة
 - `tests/` اختبارات المنطق
+
+## Web app (installable on phones)
+
+Every push to `main` builds the web version and publishes it to GitHub Pages
+(`.github/workflows/deploy-web.yml`): https://abdullahalattas000-bulf.github.io/EN-APP/
+
+Build it locally with `npm run build:web -- /EN-APP` (output in `dist/`).
+It is a PWA: on iPhone open the link in Safari → Share → "Add to Home Screen";
+on Android open it in Chrome → ⋮ → "Install app".
