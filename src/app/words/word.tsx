@@ -1,7 +1,7 @@
 import { Stack, useLocalSearchParams } from 'expo-router';
 import { StyleSheet, View } from 'react-native';
 
-import { AText, Button, Card, EText, LevelBadge, Row, Screen } from '@/components/ui';
+import { AText, Button, Card, EText, LevelBadge, Row, Screen, NotFound } from '@/components/ui';
 import { ExampleSentence, MySentences, STATUS_COLOR, STATUS_LABEL, useWordContent } from '@/components/vocab-parts';
 import { Colors, Palette, Spacing } from '@/constants/theme';
 import { POS_AR, vocabById } from '@/content/vocab';
@@ -17,11 +17,7 @@ export default function WordDetail() {
   const { ar, arError, examples } = useWordContent(w);
 
   if (!w) {
-    return (
-      <Screen>
-        <AText>ما لقينا الكلمة.</AText>
-      </Screen>
-    );
+    return <NotFound message="ما لقينا الكلمة." listHref="/words" listTitle="🔤 كل المستويات" />;
   }
   const st = statusOf(p);
   const due = p?.card && !p.mastered ? new Date(p.card.due) : null;

@@ -1,6 +1,6 @@
 import { router } from 'expo-router';
-import { useMemo, useState } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { Pressable, StyleSheet, View, type ScrollViewInstance } from 'react-native';
 
 import { AText, Button, Card, EText, LevelBadge, Row, Screen } from '@/components/ui';
 import { PLACEMENT_QUESTIONS } from '@/content/placement-questions';
@@ -44,6 +44,13 @@ export default function PlacementScreen() {
   const [question, setQuestion] = useState<PlacementQuestion | null>(null);
   const [picked, setPicked] = useState<string | null>(null);
   const [result, setResult] = useState<PlacementResult | null>(null);
+  const [mistakes, setMistakes] = useState<{ question: PlacementQuestion; picked: string }[]>([]);
+  const scrollRef = useRef<ScrollViewInstance>(null);
+
+  // Every new question and the result page start at the top, not where the last one was scrolled.
+  useEffect(() => {
+    scrollRef.current?.scrollTo({ y: 0, animated: false });
+  }, [question, phase]);
 
   const options = useMemo(() => (question ? shuffle(question.options) : []), [question]);
 
@@ -52,12 +59,15 @@ export default function PlacementScreen() {
     setState(s);
     setQuestion(nextQuestion(s, PLACEMENT_QUESTIONS));
     setPicked(null);
+    setMistakes([]);
     setPhase('test');
   };
 
   const submit = () => {
     if (!question || !picked) return;
-    const s = answerQuestion(state, question, picked === question.options[0]);
+    const correct = picked === question.options[0];
+    if (!correct) setMistakes((m) => [...m, { question, picked }]);
+    const s = answerQuestion(state, question, correct);
     setState(s);
     setPicked(null);
     const next = isFinished(s, PLACEMENT_QUESTIONS) ? null : nextQuestion(s, PLACEMENT_QUESTIONS);
@@ -73,7 +83,7 @@ export default function PlacementScreen() {
 
   if (phase === 'intro') {
     return (
-      <Screen>
+      <Screen scrollRef={scrollRef}>
         <Card color={Palette.yellow} style={{ padding: Spacing.xl }}>
           <AText style={[styles.h1, styles.ink]}>اختبار تحديد المستوى</AText>
           <AText style={styles.ink}>
@@ -92,7 +102,7 @@ export default function PlacementScreen() {
 
   if (phase === 'result' && result) {
     return (
-      <Screen>
+      <Screen scrollRef={scrollRef}>
         <Card color={Palette.purple} style={{ alignItems: 'center', padding: Spacing.xl }}>
           <AText style={{ color: '#E4DBFF' }}>مستواك</AText>
           <EText style={styles.bigLevel}>{result.level}</EText>
@@ -116,7 +126,25 @@ export default function PlacementScreen() {
             النتيجة تقديرية من {result.total} سؤال. تقدر تعيد الاختبار متى ما بغيت.
           </AText>
         </Card>
-        <Button title="ابدأ القراءة على مستواك" onPress={() => router.replace('/reading')} />
+        {mistakes.length ? (
+          <Card>
+            <AText style={styles.h2}>راجع أخطاءك ({mistakes.length})</AText>
+            {mistakes.map(({ question: q, picked: p }) => (
+              <View key={q.id} style={styles.mistake}>
+                {q.passage ? <EText style={styles.mistakePassage} numberOfLines={3}>{q.passage}</EText> : null}
+                {q.audio ? <EText style={styles.mistakePassage}>🔊 {q.audio}</EText> : null}
+                <EText style={styles.mistakePrompt}>{q.prompt}</EText>
+                <EText style={styles.wrong}>✗ {p}</EText>
+                <EText style={styles.right}>✓ {q.options[0]}</EText>
+              </View>
+            ))}
+          </Card>
+        ) : null}
+        <Button
+          title="ذاكر كلمات مستواك"
+          onPress={() => router.replace({ pathname: '/words/review', params: { level: result.level } })}
+        />
+        <Button variant="secondary" title="ابدأ القراءة على مستواك" onPress={() => router.replace('/reading')} />
         <Button variant="ghost" title="أعد الاختبار" onPress={start} />
       </Screen>
     );
@@ -126,7 +154,7 @@ export default function PlacementScreen() {
   const n = state.answers.length + 1;
 
   return (
-    <Screen>
+    <Screen scrollRef={scrollRef}>
       <Row style={{ justifyContent: 'space-between' }}>
         <AText style={styles.muted}>
           سؤال {n} من {TEST_LENGTH}
@@ -205,4 +233,9 @@ const styles = StyleSheet.create({
   },
   optionPicked: { borderColor: Palette.purple, backgroundColor: Palette.purple },
   optionText: { fontSize: 17 },
+  mistake: { backgroundColor: Palette.surface2, borderRadius: Radius.md, padding: Spacing.md, gap: 2 },
+  mistakePassage: { fontSize: 14, lineHeight: 22, color: Colors.muted },
+  mistakePrompt: { fontSize: 16, lineHeight: 24, fontWeight: '600' },
+  wrong: { fontSize: 15, lineHeight: 24, color: Palette.coral },
+  right: { fontSize: 15, lineHeight: 24, color: Palette.lime },
 });

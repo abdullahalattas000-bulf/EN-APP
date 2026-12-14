@@ -9,8 +9,10 @@ import { diffWords, wordAccuracy } from '@/lib/compare';
 import { pickDictation } from '@/lib/dictation';
 import { speak } from '@/lib/speech';
 import { saveDictationScore, useAppState } from '@/lib/store';
+import { goBack } from '@/lib/nav';
 
 const SPEEDS = [0.7, 0.85, 1];
+const SPEED_LABEL: Record<number, string> = { 0.7: 'بطيء', 0.85: 'متوسط', 1: 'عادي' };
 
 export default function Dictation() {
   const level = useAppState((s) => s.level) ?? 'A2';
@@ -39,7 +41,7 @@ export default function Dictation() {
           <AText style={{ color: Palette.ink, textAlign: 'center' }}>متوسط دقتك في {scores.length} جمل</AText>
         </Card>
         <Button title="جولة ثانية" onPress={() => router.replace('/writing/dictation')} />
-        <Button variant="ghost" title="رجوع" onPress={() => router.back()} />
+        <Button variant="ghost" title="رجوع" onPress={() => goBack('/writing')} />
       </Screen>
     );
   }
@@ -73,7 +75,7 @@ export default function Dictation() {
         </Row>
         <Row style={{ justifyContent: 'center' }}>
           {SPEEDS.map((s) => (
-            <Chip key={s} label={s === 1 ? 'عادي' : s === 0.85 ? 'أبطأ' : 'بطيء'} selected={rate === s} selectedColor={Palette.ink} onPress={() => setRate(s)} />
+            <Chip key={s} label={SPEED_LABEL[s]} selected={rate === s} selectedColor={Palette.ink} onPress={() => setRate(s)} />
           ))}
         </Row>
       </Card>

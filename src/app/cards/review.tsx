@@ -1,4 +1,4 @@
-import { router, useLocalSearchParams } from 'expo-router';
+import { useLocalSearchParams } from 'expo-router';
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { StyleSheet, TextInput, View } from 'react-native';
 
@@ -11,6 +11,7 @@ import { formatInterval, isDue, isNew, pickExercise, preview, Rating, type Exerc
 import { AIError, checkSentence, hasApiKey, type SentenceCheck } from '@/lib/ai';
 import { getState, reviewWord, setSentenceAr, useAppState, type SavedWord } from '@/lib/store';
 import { translate } from '@/lib/translate';
+import { goBack } from '@/lib/nav';
 
 const MAX_NEW = 15;
 const MAX_TOTAL = 40;
@@ -77,7 +78,7 @@ export default function Review() {
             راجعت {done} كارد{again ? `، و ${again} منها بترجع لك قريب` : ''}.
           </AText>
         </Card>
-        <Button title="رجوع" onPress={() => router.back()} />
+        <Button title="رجوع" onPress={() => goBack('/cards')} />
       </Screen>
     );
   }

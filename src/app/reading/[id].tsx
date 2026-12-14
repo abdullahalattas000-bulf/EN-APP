@@ -3,7 +3,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { StyleSheet } from 'react-native';
 
 import { InteractiveText, type WordSelection } from '@/components/interactive-text';
-import { AText, Button, Card, EText, LevelBadge, Row, Screen } from '@/components/ui';
+import { AText, Button, Card, EText, LevelBadge, Row, Screen, NotFound, AudioWarning } from '@/components/ui';
 import { WordSheet } from '@/components/word-sheet';
 import { READING_TEXTS } from '@/content/reading-texts';
 import { Colors, Palette } from '@/constants/theme';
@@ -12,7 +12,7 @@ import { normalizeWord } from '@/lib/text';
 import { translate, TranslationError } from '@/lib/translate';
 import { usePlayer } from '@/lib/use-player';
 import { stopRemoteAudio, toggleRemoteAudio } from '@/lib/remote-audio';
-import { router } from 'expo-router';
+import { goBack } from '@/lib/nav';
 
 export default function Reader() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -50,11 +50,7 @@ export default function Reader() {
   );
 
   if (!text) {
-    return (
-      <Screen>
-        <AText>ما لقينا هذا النص.</AText>
-      </Screen>
-    );
+    return <NotFound message="ما لقينا هذا النص." listHref="/reading" listTitle="📖 كل نصوص القراءة" />;
   }
 
   const toggleFull = async () => {
@@ -109,6 +105,7 @@ export default function Reader() {
             />
           ) : null}
         </Row>
+        <AudioWarning message={player.audioError} />
         {fullError ? <AText style={{ color: Colors.danger }}>{fullError}</AText> : null}
 
         <Card>
@@ -128,7 +125,7 @@ export default function Reader() {
             title="حذف النص"
             onPress={() => {
               deleteMyText(text.id);
-              router.back();
+              goBack('/reading');
             }}
           />
         ) : null}

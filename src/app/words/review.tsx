@@ -1,4 +1,4 @@
-import { router, Stack, useLocalSearchParams } from 'expo-router';
+import { Stack, useLocalSearchParams } from 'expo-router';
 import { useEffect, useMemo, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
@@ -10,6 +10,7 @@ import { LEVELS, type Level } from '@/lib/placement';
 import { speak } from '@/lib/speech';
 import { answerVocab, getState, setVocabKnown } from '@/lib/store';
 import { buildQueue, isHard, MASTER_STREAK, requeue, studyOrder } from '@/lib/vocab';
+import { goBack } from '@/lib/nav';
 
 function idsFor(level: string): string[] {
   const levels = (LEVELS as readonly string[]).includes(level) ? [level as Level] : [...LEVELS];
@@ -43,7 +44,7 @@ export default function WordsReview() {
             </AText>
           ) : null}
         </Card>
-        <Button title="رجوع" onPress={() => router.back()} />
+        <Button title="رجوع" onPress={() => goBack('/words')} />
       </Screen>
     );
   }

@@ -4,7 +4,7 @@ import { StyleSheet, View } from 'react-native';
 
 import { InteractiveText, type WordSelection } from '@/components/interactive-text';
 import { Quiz } from '@/components/quiz';
-import { AText, Button, Card, Chip, EText, LevelBadge, Row, Screen } from '@/components/ui';
+import { AText, Button, Card, Chip, EText, LevelBadge, Row, Screen, NotFound, AudioWarning } from '@/components/ui';
 import { WordSheet } from '@/components/word-sheet';
 import { LISTENING } from '@/content/listening';
 import { Colors, Palette, Radius, Spacing } from '@/constants/theme';
@@ -50,11 +50,7 @@ export default function ListeningPlayer() {
   );
 
   if (!item) {
-    return (
-      <Screen>
-        <AText>ما لقينا هذا المقطع.</AText>
-      </Screen>
-    );
+    return <NotFound message="ما لقينا هذا المقطع." listHref="/listening" listTitle="🎧 كل مقاطع الاستماع" />;
   }
 
   const speakerKeys = Object.keys(item.speakers ?? {});
@@ -73,7 +69,8 @@ export default function ListeningPlayer() {
         </Row>
 
         <Card color={Palette.purple} style={{ gap: Spacing.md }}>
-          <Row style={{ justifyContent: 'center', flexWrap: 'nowrap' }}>
+          {/* Fixed left-to-right so ⏮ (previous) sits on the left and ⏭ (next) on the right. */}
+          <Row style={{ justifyContent: 'center', flexWrap: 'nowrap', flexDirection: 'row' }}>
             <Button variant="dark" small title="⏮" onPress={() => player.playFrom(Math.max(0, player.index - 1))} />
             <Button
               variant="light"
@@ -106,6 +103,7 @@ export default function ListeningPlayer() {
             <Chip label={hidden ? '👁 اكشف النص' : '🙈 إخفاء النص (تحدي)'} selected={hidden} selectedColor={Palette.yellow} onPress={() => setHidden((h) => !h)} />
             <Chip label="ترجمة الكل" selected={showTr} selectedColor={Palette.yellow} onPress={() => setShowTr((t) => !t)} />
           </Row>
+          <AudioWarning message={player.audioError} />
           <AText style={styles.progress}>
             الجملة {player.index + 1} من {segments.length}
           </AText>

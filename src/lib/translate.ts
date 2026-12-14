@@ -2,10 +2,12 @@
 //
 // Order of lookup:
 //   1. Ready-made translations shipped with the content (glossary / sentence `ar`).
+//   1b. Words only: the offline dictionary from the Oxford lists (src/lib/dictionary.ts).
 //   2. Local cache (anything translated before is free and instant).
 //   3. Online provider. Today: MyMemory (free, no key, ~5000 chars/day).
 //      The provider is isolated here so we can swap in an AI model later
 //      (e.g. Claude Haiku via our own server) without touching the UI.
+import { isArabic, lookupWord, pickArabic, type MyMemoryResponse } from './dictionary';
 import { cacheTranslation, getState } from './store';
 import { normalizeWord } from './text';
 
@@ -26,11 +28,13 @@ async function myMemory(text: string): Promise<string> {
     throw new TranslationError('ما قدرنا نتصل بخدمة الترجمة. تأكد من الإنترنت.');
   }
   if (!res.ok) throw new TranslationError('خدمة الترجمة ما ردّت. جرّب بعد شوي.');
-  const data = (await res.json()) as { responseStatus?: number | string; responseData?: { translatedText?: string } };
-  const out = data.responseData?.translatedText?.trim();
-  if (Number(data.responseStatus) !== 200 || !out || /MYMEMORY WARNING/i.test(out)) {
+  const data = (await res.json()) as MyMemoryResponse;
+  const main = data.responseData?.translatedText?.trim();
+  if (Number(data.responseStatus) !== 200 || !main || /MYMEMORY WARNING/i.test(main)) {
     throw new TranslationError('وصلت حد الترجمة المجاني اليومي، أو الخدمة مشغولة.');
   }
+  const out = pickArabic(data);
+  if (!out) throw new TranslationError('ما لقينا ترجمة عربية لهذي الكلمة. جرّب تضغط على كلمة ثانية من نفس الجملة أو ترجم الجملة كاملة.');
   return out;
 }
 
@@ -60,10 +64,15 @@ export async function translate(
     if (hit) return hit;
   }
   if (opts.ready) return opts.ready;
+  if (kind === 'word') {
+    const local = lookupWord(text);
+    if (local) return local;
+  }
 
   const key = cacheKey(kind, text);
   const cached = getState().translationCache[key];
-  if (cached) return cached;
+  // Older versions cached English echoes ("drink" -> "drink"); ignore those.
+  if (isArabic(cached)) return cached;
 
   let result: string;
   if (kind === 'text' && opts.sentences && opts.sentences.length > 1) {

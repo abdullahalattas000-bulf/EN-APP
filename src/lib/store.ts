@@ -5,6 +5,7 @@ import { useSyncExternalStore } from 'react';
 
 import type { ReadingText } from '../content/reading-texts';
 import type { Level, PlacementResult } from './placement';
+import { addActiveDay } from './progress';
 import { review, type Grade, type StoredCard } from './srs';
 import { normalizeWord } from './text';
 import { answer, markKnown, unmaster, emptyProgress, type VocabProgress } from './vocab';
@@ -70,6 +71,8 @@ export interface AppState {
   speakingDone: Record<string, number>;
   /** Words section progress, by vocab word id ("A1:apple"). */
   vocab: Record<string, VocabProgress>;
+  /** Local days ("2026-12-14") with any study, for the home screen streak. */
+  activeDays: string[];
 }
 
 const STORAGE_KEY = 'enapp-state-v1';
@@ -90,6 +93,7 @@ const initial: AppState = {
   videos: [],
   speakingDone: {},
   vocab: {},
+  activeDays: [],
 };
 
 let state: AppState = initial;
@@ -110,6 +114,15 @@ function persist() {
 
 function setState(update: (s: AppState) => AppState) {
   state = update(state);
+  emit();
+  persist();
+}
+
+/** Like setState, and also counts today as a study day. */
+function study(update: (s: AppState) => AppState) {
+  state = update(state);
+  const days = addActiveDay(state.activeDays);
+  if (days !== state.activeDays) state = { ...state, activeDays: days };
   emit();
   persist();
 }
@@ -156,7 +169,7 @@ export function setLevel(level: Level) {
 }
 
 export function savePlacementResult(result: PlacementResult) {
-  setState((s) => ({ ...s, level: result.level, placementHistory: [...s.placementHistory, result] }));
+  study((s) => ({ ...s, level: result.level, placementHistory: [...s.placementHistory, result] }));
 }
 
 export function createList(name: string): string {
@@ -179,7 +192,7 @@ export function deleteList(id: string) {
 }
 
 export function addWord(input: Omit<SavedWord, 'id' | 'addedAt'>) {
-  setState((s) => {
+  study((s) => {
     const exists = s.words.some(
       (w) => w.listId === input.listId && normalizeWord(w.word) === normalizeWord(input.word),
     );
@@ -189,7 +202,7 @@ export function addWord(input: Omit<SavedWord, 'id' | 'addedAt'>) {
 }
 
 export function reviewWord(id: string, grade: Grade, now = new Date()) {
-  setState((s) => ({
+  study((s) => ({
     ...s,
     words: s.words.map((w) => (w.id === id ? { ...w, card: review(w.card, grade, now) } : w)),
   }));
@@ -220,22 +233,22 @@ export function setApiKey(apiKey: string) {
 }
 
 export function saveWriting(sub: Omit<WritingSubmission, 'id' | 'date'>) {
-  setState((s) => ({ ...s, writing: [{ ...sub, id: newId(), date: new Date().toISOString() }, ...s.writing].slice(0, 50) }));
+  study((s) => ({ ...s, writing: [{ ...sub, id: newId(), date: new Date().toISOString() }, ...s.writing].slice(0, 50) }));
 }
 
 export function markPopQuiz() {
-  setState((s) => ({ ...s, lastPopQuiz: new Date().toISOString() }));
+  study((s) => ({ ...s, lastPopQuiz: new Date().toISOString() }));
 }
 
 export function saveDictationScore(id: string, accuracy: number) {
-  setState((s) => ({
+  study((s) => ({
     ...s,
     dictationBest: { ...s.dictationBest, [id]: Math.max(accuracy, s.dictationBest[id] ?? 0) },
   }));
 }
 
 export function saveGrammarScore(id: string, score: number) {
-  setState((s) => ({
+  study((s) => ({
     ...s,
     grammarDone: { ...s.grammarDone, [id]: Math.max(score, s.grammarDone?.[id] ?? 0) },
   }));
@@ -250,13 +263,13 @@ export function deleteVideo(id: string) {
 }
 
 export function markSpeaking(id: string) {
-  setState((s) => ({ ...s, speakingDone: { ...s.speakingDone, [id]: (s.speakingDone?.[id] ?? 0) + 1 } }));
+  study((s) => ({ ...s, speakingDone: { ...s.speakingDone, [id]: (s.speakingDone?.[id] ?? 0) + 1 } }));
 }
 
 // ---------- Words section ----------
 
 function updateVocab(id: string, fn: (p: VocabProgress | undefined) => VocabProgress) {
-  setState((s) => ({ ...s, vocab: { ...s.vocab, [id]: fn(s.vocab?.[id]) } }));
+  study((s) => ({ ...s, vocab: { ...s.vocab, [id]: fn(s.vocab?.[id]) } }));
 }
 
 export function answerVocab(id: string, correct: boolean, now = new Date()) {

@@ -36,6 +36,7 @@ import { markSpeaking, useAppState } from '@/lib/store';
 import { startListening, sttSupported } from '@/lib/stt';
 import { normalizeWord } from '@/lib/text';
 import { usePlayer } from '@/lib/use-player';
+import { goBack } from '@/lib/nav';
 
 type Msg =
   | { role: 'assistant'; text: string; ar: string; suggestions: string[] }
@@ -317,7 +318,7 @@ export default function Conversation() {
               onPress={() => {
                 stop();
                 markSpeaking(scenario.id);
-                router.back();
+                goBack('/speaking');
               }}
             >
               <AText style={[styles.muted, { textAlign: 'center' }]}>
