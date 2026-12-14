@@ -1,11 +1,12 @@
-import { DarkTheme, Stack, ThemeProvider } from 'expo-router';
+import { DarkTheme, router, Stack, ThemeProvider } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
-import { View } from 'react-native';
+import { Pressable, View } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { BottomNav } from '@/components/bottom-nav';
+import { AText } from '@/components/ui';
 import { Colors } from '@/constants/theme';
 import { useAppFonts } from '@/lib/fonts';
 import { loadStore, useStoreLoaded } from '@/lib/store';
@@ -38,7 +39,9 @@ export default function RootLayout() {
         <StatusBar style="light" />
         <View style={{ flex: 1, backgroundColor: Colors.bg }}>
           <Stack
-            screenOptions={{
+            screenOptions={({ navigation }) => ({
+              // Opened from a link or after a refresh: no history, so offer the home screen instead.
+              headerLeft: navigation.canGoBack() ? undefined : () => <HomeButton />,
               headerStyle: { backgroundColor: Colors.bg },
               headerTintColor: Colors.text,
               headerTitleAlign: 'center',
@@ -46,7 +49,7 @@ export default function RootLayout() {
               headerShadowVisible: false,
               contentStyle: { backgroundColor: Colors.bg },
               animation: 'fade',
-            }}>
+            })}>
             <Stack.Screen name="index" options={{ headerShown: false }} />
             <Stack.Screen name="placement/index" options={{ title: 'اختبار تحديد المستوى' }} />
             <Stack.Screen name="reading/index" options={{ headerShown: false }} />
@@ -79,5 +82,18 @@ export default function RootLayout() {
         </View>
       </ThemeProvider>
     </SafeAreaProvider>
+  );
+}
+
+function HomeButton() {
+  return (
+    <Pressable
+      onPress={() => router.replace('/')}
+      accessibilityRole="button"
+      accessibilityLabel="الرئيسية"
+      hitSlop={8}
+      style={({ pressed }) => ({ paddingHorizontal: 12, paddingVertical: 6, opacity: pressed ? 0.6 : 1 })}>
+      <AText style={{ fontSize: 15, fontWeight: '700' }}>🏠 الرئيسية</AText>
+    </Pressable>
   );
 }

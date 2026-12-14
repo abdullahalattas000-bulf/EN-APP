@@ -1,3 +1,4 @@
+import { router, type Href } from 'expo-router';
 import type { ReactNode, Ref } from 'react';
 import {
   ActivityIndicator,
@@ -190,6 +191,31 @@ export function IconBubble({ icon, style, textStyle }: { icon: string; style?: S
     <View style={[styles.bubble, style]}>
       <Text style={[{ fontSize: 18 }, textStyle]}>{icon}</Text>
     </View>
+  );
+}
+
+/** Shown when the device voice did not play (muted, no voices, blocked). */
+export function AudioWarning({ message }: { message: string | null }) {
+  if (!message) return null;
+  return (
+    <View accessibilityRole="alert" style={{ backgroundColor: Colors.dangerSoft, borderRadius: Radius.md, padding: Spacing.md }}>
+      <AText style={{ color: Palette.coral, fontSize: 15 }}>🔇 {message}</AText>
+    </View>
+  );
+}
+
+/** Empty state for a missing item (deleted text, bad link): always offers a way out. */
+export function NotFound({ message, listHref, listTitle }: { message: string; listHref: Href; listTitle: string }) {
+  return (
+    <Screen>
+      <Card style={{ alignItems: 'center', padding: Spacing.xxl, gap: Spacing.md }}>
+        <Text style={{ fontSize: 44 }}>🔎</Text>
+        <AText style={{ fontSize: 18, fontWeight: '700', textAlign: 'center' }}>{message}</AText>
+        <AText style={{ color: Colors.muted, textAlign: 'center' }}>يمكن انحذف أو الرابط قديم.</AText>
+        <Button title={listTitle} onPress={() => router.replace(listHref)} style={{ alignSelf: 'stretch' }} />
+        <Button variant="ghost" title="🏠 الرئيسية" onPress={() => router.replace('/')} style={{ alignSelf: 'stretch' }} />
+      </Card>
+    </Screen>
   );
 }
 

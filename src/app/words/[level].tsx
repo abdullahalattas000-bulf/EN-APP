@@ -75,7 +75,8 @@ export default function LevelWords() {
         placeholderTextColor={Colors.muted}
         autoCapitalize="none"
         autoCorrect={false}
-        style={styles.search}
+        // English typed in: read left-to-right; empty or Arabic: right-aligned with the placeholder.
+        style={[styles.search, /[A-Za-z]/.test(query) && { textAlign: 'left', writingDirection: 'ltr' }]}
       />
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chips}>
         {FILTERS.map((f) => (

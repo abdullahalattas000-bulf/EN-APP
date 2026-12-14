@@ -1,4 +1,3 @@
-import { router } from 'expo-router';
 import { useEffect, useMemo } from 'react';
 import { StyleSheet } from 'react-native';
 
@@ -9,6 +8,7 @@ import { READING_TEXTS } from '@/content/reading-texts';
 import { Palette } from '@/constants/theme';
 import { buildPopQuiz, type QuizWord } from '@/lib/popquiz';
 import { getState, markPopQuiz } from '@/lib/store';
+import { goBack } from '@/lib/nav';
 
 /** Glossary words from all content, used as wrong options when the learner has few words. */
 function glossaryWords(): QuizWord[] {
@@ -36,7 +36,7 @@ export default function PopQuiz() {
         <AText style={{ color: Palette.ink }}>5 أسئلة سريعة من الكلمات اللي مرت عليك. جاوب بدون ما تفكر كثير!</AText>
       </Card>
       <Quiz key="quiz" questions={questions} title="الأسئلة" />
-      <Button variant="ghost" title="خلصت" onPress={() => router.back()} />
+      <Button variant="ghost" title="خلصت" onPress={() => goBack('/writing')} />
     </Screen>
   );
 }

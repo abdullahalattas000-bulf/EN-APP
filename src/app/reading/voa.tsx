@@ -68,7 +68,12 @@ export default function ImportVoa() {
       {url && !isVoaUrl(url) ? (
         <AText style={styles.error}>الرابط لازم يكون من voanews.com</AText>
       ) : null}
-      {error ? <AText style={styles.error}>{error}</AText> : null}
+      {error ? (
+        <View style={{ gap: Spacing.sm }}>
+          <AText style={styles.error}>{error}</AText>
+          <Button small variant="secondary" title="📋 روح لـ «الصق نصك»" onPress={() => router.push('/reading/paste')} style={{ alignSelf: 'flex-end' }} />
+        </View>
+      ) : null}
       <Button
         title="استورد المقال"
         onPress={run}

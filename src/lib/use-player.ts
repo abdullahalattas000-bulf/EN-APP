@@ -20,6 +20,15 @@ export interface PlayerState {
   charIndex: number;
 }
 
+/** A sentence that "finishes" faster than this without ever starting was not really spoken. */
+export const SILENT_MS = 300;
+export const SILENT_MESSAGE = 'الصوت ما اشتغل. تأكد إن صوت الجهاز مو مكتوم، أو جرّب متصفح ثاني.';
+
+/** True when the speech engine reported "done" without having played anything. */
+export function looksSilent(elapsedMs: number, started: boolean) {
+  return !started && elapsedMs < SILENT_MS;
+}
+
 const CHARS_PER_SECOND = 14; // rough speaking speed at rate 1.0, used only as a fallback
 
 let voicesPromise: Promise<Speech.Voice[]> | null = null;
@@ -34,6 +43,7 @@ function englishVoices(): Promise<Speech.Voice[]> {
 
 export function usePlayer(segments: Segment[], rate = 1) {
   const [state, setState] = useState<PlayerState>({ playing: false, index: 0, charIndex: -1 });
+  const [audioError, setAudioError] = useState<string | null>(null);
   const token = useRef(0);
   const timer = useRef<ReturnType<typeof setInterval> | null>(null);
   const speakerVoices = useRef<Record<string, { voice?: string; pitch: number }>>({});
@@ -79,6 +89,7 @@ export function usePlayer(segments: Segment[], rate = 1) {
       const my = token.current;
       clearTimer();
       Speech.stop();
+      setAudioError(null);
 
       const speakOne = (i: number) => {
         const segs = segmentsRef.current;
@@ -91,6 +102,7 @@ export function usePlayer(segments: Segment[], rate = 1) {
         const voice = speakerVoices.current[seg.speaker ?? ''] ?? { pitch: 1 };
         setState({ playing: true, index: i, charIndex: 0 });
         let gotBoundary = false;
+        let gotStart = false;
         const started = Date.now();
         clearTimer();
         timer.current = setInterval(() => {
@@ -103,21 +115,33 @@ export function usePlayer(segments: Segment[], rate = 1) {
           rate,
           pitch: voice.pitch,
           voice: voice.voice,
+          onStart: () => {
+            gotStart = true;
+          },
           onBoundary: (ev: unknown) => {
             const e = ev as { charIndex?: number };
             if (my !== token.current || typeof e?.charIndex !== 'number') return;
             gotBoundary = true;
+            gotStart = true;
             setState((s) => (s.index === i ? { ...s, charIndex: e.charIndex! } : s));
           },
           onDone: () => {
             clearTimer();
             if (my !== token.current) return;
+            // No sound (muted tab, no voices, blocked autoplay): stop instead of racing through every sentence.
+            if (looksSilent(Date.now() - started, gotStart)) {
+              setAudioError(SILENT_MESSAGE);
+              setState({ playing: false, index: i, charIndex: -1 });
+              return;
+            }
             if (single) setState({ playing: false, index: i, charIndex: -1 });
             else setTimeout(() => speakOne(i + 1), 350);
           },
           onError: () => {
             clearTimer();
-            if (my === token.current) setState({ playing: false, index: i, charIndex: -1 });
+            if (my !== token.current) return;
+            setAudioError(SILENT_MESSAGE);
+            setState({ playing: false, index: i, charIndex: -1 });
           },
         });
       };
@@ -131,7 +155,7 @@ export function usePlayer(segments: Segment[], rate = 1) {
     else playFrom(state.index);
   }, [state.playing, state.index, stop, playFrom]);
 
-  return { ...state, playFrom, stop, toggle };
+  return { ...state, audioError, playFrom, stop, toggle };
 }
 
 export { tokenAtChar } from './text';

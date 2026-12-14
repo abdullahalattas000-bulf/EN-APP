@@ -1,4 +1,4 @@
-import { router, Stack, useLocalSearchParams } from 'expo-router';
+import { Stack, useLocalSearchParams } from 'expo-router';
 import { useCallback, useMemo, useRef, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
@@ -6,7 +6,7 @@ import {
   InteractiveText,
   type WordSelection,
 } from '@/components/interactive-text';
-import { AText, Button, Card, Chip, EText, Row, Screen } from '@/components/ui';
+import { AText, Button, Card, Chip, EText, Row, Screen, NotFound } from '@/components/ui';
 import { useTranslation, WordSheet } from '@/components/word-sheet';
 import { YouTubePlayer } from '@/components/youtube-player';
 import type { YouTubePlayerHandle } from '@/components/youtube-player.types';
@@ -14,6 +14,7 @@ import { Colors, Palette, Radius, Spacing } from '@/constants/theme';
 import { deleteVideo, useAppState } from '@/lib/store';
 import { normalizeWord } from '@/lib/text';
 import { cueAt, formatTime } from '@/lib/youtube';
+import { goBack } from '@/lib/nav';
 
 export default function VideoStudy() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -58,11 +59,7 @@ export default function VideoStudy() {
   );
 
   if (!video) {
-    return (
-      <Screen>
-        <AText>الفيديو غير موجود.</AText>
-      </Screen>
-    );
+    return <NotFound message="ما لقينا الفيديو." listHref="/youtube" listTitle="▶️ كل الفيديوهات" />;
   }
 
   const go = (i: number) => {
@@ -203,7 +200,7 @@ export default function VideoStudy() {
           title="حذف الفيديو"
           onPress={() => {
             deleteVideo(video.id);
-            router.back();
+            goBack('/youtube');
           }}
         />
       </Screen>

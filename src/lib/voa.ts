@@ -104,6 +104,23 @@ export function isVoaUrl(url: string) {
 
 export class VoaError extends Error {}
 
+/** Error / bot-check pages (from VOA's CDN or the proxy) that must not be saved as a lesson. */
+export function isBlockedPage(html: string): boolean {
+  const head = html.slice(0, 5000).toLowerCase();
+  const title = head.match(/<title[^>]*>([\s\S]*?)<\/title>/)?.[1] ?? '';
+  return (
+    /access denied|forbidden|request blocked|attention required|just a moment|captcha|error 40[134]|page not found|too many requests/.test(
+      title,
+    ) ||
+    /you don't have permission to access|reference #\d|cf-browser-verification|errors\.edgesuite\.net|request could not be satisfied/.test(
+      head,
+    )
+  );
+}
+
+const BLOCKED_MESSAGE =
+  'موقع VOA رفض الطلب، فما قدرنا نجيب المقال. افتح المقال في المتصفح، انسخ نصه، والصقه في «الصق نصك».';
+
 async function getText(url: string) {
   const r = await fetch(url);
   if (!r.ok) throw new Error(String(r.status));
@@ -118,16 +135,21 @@ export async function fetchVoaArticle(url: string): Promise<VoaArticle> {
   try {
     html = await getText(url);
   } catch {
+    html = null;
+  }
+  if (html === null || isBlockedPage(html)) {
     try {
       html = await getText(
         `https://api.allorigins.win/raw?url=${encodeURIComponent(url)}`,
       );
     } catch {
-      throw new VoaError(
-        'ما قدرنا نجيب المقال. تأكد من الإنترنت، أو انسخ النص والصقه في «الصق نصك».',
-      );
+      if (html === null)
+        throw new VoaError(
+          'ما قدرنا نجيب المقال. تأكد من الإنترنت، أو انسخ النص والصقه في «الصق نصك».',
+        );
     }
   }
+  if (isBlockedPage(html)) throw new VoaError(BLOCKED_MESSAGE);
   const article = parseVoaHtml(html, url);
   if (article.paragraphs.length === 0)
     throw new VoaError('ما لقينا نص المقال في هذي الصفحة.');
