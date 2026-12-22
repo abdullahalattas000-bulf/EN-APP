@@ -4,6 +4,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useSyncExternalStore } from 'react';
 
 import type { ReadingText } from '../content/reading-texts';
+import type { BackupData } from './backup';
 import type { Level, PlacementResult } from './placement';
 import { addActiveDay } from './progress';
 import { review, type Grade, type StoredCard } from './srs';
@@ -73,6 +74,8 @@ export interface AppState {
   vocab: Record<string, VocabProgress>;
   /** Local days ("2026-12-14") with any study, for the home screen streak. */
   activeDays: string[];
+  /** When the last backup file was saved, for the settings screen. */
+  lastBackup: string | null;
 }
 
 const STORAGE_KEY = 'enapp-state-v1';
@@ -94,6 +97,7 @@ const initial: AppState = {
   speakingDone: {},
   vocab: {},
   activeDays: [],
+  lastBackup: null,
 };
 
 let state: AppState = initial;
@@ -298,6 +302,30 @@ export function removeVocabSentence(id: string, sentence: string) {
 
 export function cacheTranslation(key: string, value: string) {
   setState((s) => ({ ...s, translationCache: { ...s.translationCache, [key]: value } }));
+}
+
+// ---------- Backup ----------
+
+export function markBackup(now = new Date()) {
+  setState((s) => ({ ...s, lastBackup: now.toISOString() }));
+}
+
+/**
+ * Replace all progress with a backup. The Claude key stays as it is on this device.
+ * Written to storage right away; if that fails, nothing changes and the error is thrown.
+ */
+export async function restoreBackup(data: BackupData, backupDate: string | null) {
+  const next: AppState = { ...initial, ...data, apiKey: state.apiKey, lastBackup: backupDate };
+  if (!next.lists.some((l) => l.id === DEFAULT_LIST_ID)) next.lists = [...initial.lists, ...next.lists];
+  if (saveTimer) clearTimeout(saveTimer);
+  try {
+    await AsyncStorage.setItem(STORAGE_KEY, JSON.stringify(next));
+  } catch (e) {
+    persist();
+    throw e;
+  }
+  state = next;
+  emit();
 }
 
 export { newId };
