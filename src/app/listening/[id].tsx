@@ -1,5 +1,5 @@
 import { Stack, useLocalSearchParams } from 'expo-router';
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { InteractiveText, type WordSelection } from '@/components/interactive-text';
@@ -10,6 +10,7 @@ import { LISTENING } from '@/content/listening';
 import { Colors, Palette, Radius, Spacing } from '@/constants/theme';
 import { useAppState } from '@/lib/store';
 import { normalizeWord } from '@/lib/text';
+import { translate, TranslationError } from '@/lib/translate';
 import { usePlayer, type Segment } from '@/lib/use-player';
 
 const SPEEDS = [0.75, 1, 1.25];
@@ -24,6 +25,17 @@ export default function ListeningPlayer() {
   const [rate, setRate] = useState(1);
   const [hidden, setHidden] = useState(false);
   const [showTr, setShowTr] = useState(false);
+  const [lineTr, setLineTr] = useState<(string | null)[]>([]);
+  const [trLoading, setTrLoading] = useState(false);
+  const [trError, setTrError] = useState<string | null>(null);
+  /** Changes when a running translation should stop (hidden again, or left the screen). */
+  const trRun = useRef(0);
+  useEffect(
+    () => () => {
+      trRun.current++;
+    },
+    [],
+  );
   const [selection, setSelection] = useState<WordSelection | null>(null);
 
   // Flatten lines into spoken segments (one per sentence) and remember where each came from.
@@ -52,6 +64,35 @@ export default function ListeningPlayer() {
   if (!item) {
     return <NotFound message="ما لقينا هذا المقطع." listHref="/listening" listTitle="🎧 كل مقاطع الاستماع" />;
   }
+
+  const toggleTranslation = async () => {
+    const run = ++trRun.current;
+    setTrError(null);
+    setTrLoading(false);
+    if (showTr) {
+      setShowTr(false);
+      return;
+    }
+    setShowTr(true);
+    const out = item.lines.map((_, i) => lineTr[i] ?? null);
+    if (out.every(Boolean)) return;
+    setTrLoading(true);
+    try {
+      // One line at a time: each shows as soon as it is ready, and what arrived stays if a later one fails.
+      for (const [i, { sentences }] of item.lines.entries()) {
+        if (out[i]) continue;
+        const ready = sentences.every((s) => s.ar) ? sentences.map((s) => s.ar).join(' ') : undefined;
+        const en = sentences.map((s) => s.en);
+        out[i] = await translate(en.join(' '), en.length > 1 ? 'text' : 'sentence', { ready, sentences: en });
+        if (run !== trRun.current) return;
+        setLineTr([...out]);
+      }
+    } catch (e) {
+      if (run === trRun.current) setTrError(e instanceof TranslationError ? e.message : 'صار خطأ في الترجمة.');
+    } finally {
+      if (run === trRun.current) setTrLoading(false);
+    }
+  };
 
   const speakerKeys = Object.keys(item.speakers ?? {});
   const current = where[player.index];
@@ -101,8 +142,18 @@ export default function ListeningPlayer() {
           </Row>
           <Row style={{ justifyContent: 'center' }}>
             <Chip label={hidden ? '👁 اكشف النص' : '🙈 إخفاء النص (تحدي)'} selected={hidden} selectedColor={Palette.yellow} onPress={() => setHidden((h) => !h)} />
-            <Chip label="ترجمة الكل" selected={showTr} selectedColor={Palette.yellow} onPress={() => setShowTr((t) => !t)} />
+            <Chip
+              label={trLoading ? 'جاري الترجمة...' : showTr ? 'إخفاء الترجمة' : 'ترجمة الكل'}
+              selected={showTr}
+              selectedColor={Palette.yellow}
+              onPress={toggleTranslation}
+            />
           </Row>
+          {trError ? (
+            <View accessibilityRole="alert" style={styles.trError}>
+              <AText style={{ color: Palette.coral, fontSize: 15 }}>{trError}</AText>
+            </View>
+          ) : null}
           <AudioWarning message={player.audioError} />
           <AText style={styles.progress}>
             الجملة {player.index + 1} من {segments.length}
@@ -127,7 +178,7 @@ export default function ListeningPlayer() {
               </Row>
               <InteractiveText
                 paragraphs={[line.sentences]}
-                paragraphTranslations={showTr ? [line.sentences.map((s) => s.ar ?? '').join(' ')] : null}
+                paragraphTranslations={showTr ? [lineTr[li] ?? null] : null}
                 savedWords={savedWords}
                 selection={selection && selection.paragraph === li ? { ...selection, paragraph: 0 } : null}
                 onWordPress={(sel) => onWordPress({ ...sel, paragraph: li })}
@@ -159,6 +210,7 @@ export default function ListeningPlayer() {
 const styles = StyleSheet.create({
   title: { fontSize: 26, lineHeight: 34, fontWeight: '800' },
   progress: { color: '#E4DBFF', fontSize: 13, textAlign: 'center' },
+  trError: { backgroundColor: Colors.dangerSoft, borderRadius: Radius.md, padding: Spacing.md },
   line: { backgroundColor: Colors.card, borderRadius: Radius.lg, padding: Spacing.lg, gap: Spacing.sm, borderWidth: 2, borderColor: Colors.card },
   lineActive: { borderColor: Palette.lime },
   speaker: { borderRadius: Radius.pill, paddingHorizontal: 12, paddingVertical: 2 },

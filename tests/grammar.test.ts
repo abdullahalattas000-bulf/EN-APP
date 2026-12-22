@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
 import { GRAMMAR } from '../src/content/grammar';
+import { WRITING_PROMPTS } from '../src/content/writing-prompts';
 import { LEVELS } from '../src/lib/placement';
 
 test('grammar lessons have unique ids and valid levels', () => {
@@ -25,5 +26,20 @@ test('every lesson has content and well-formed questions', () => {
       );
       assert.ok(q.prompt.trim() && q.explanation.trim(), q.prompt);
     }
+  }
+});
+
+test('every level has grammar lessons and at least four writing topics', () => {
+  for (const level of LEVELS) {
+    assert.ok(GRAMMAR.some((g) => g.level === level), `grammar ${level}`);
+    assert.ok(WRITING_PROMPTS.filter((p) => p.level === level).length >= 4, `writing ${level}`);
+  }
+});
+
+test('writing topics are well formed', () => {
+  assert.equal(new Set(WRITING_PROMPTS.map((p) => p.id)).size, WRITING_PROMPTS.length);
+  for (const p of WRITING_PROMPTS) {
+    assert.ok(p.topic && p.topicAr && p.helpers.length >= 4, p.id);
+    assert.ok(p.words[0] < p.words[1], p.id);
   }
 });
