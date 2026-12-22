@@ -59,4 +59,4 @@ on Android open it in Chrome → ⋮ → "Install app".
 ## Android app
 
 `.github/workflows/android.yml` builds an installable APK on every push to `main`
-(artifact `en-app-arm64-v8a`) and opens the main screens on an emulator to check them.
+(artifact `en-app-arm64-v8a.apk`) and opens the main screens on an emulator to check them.

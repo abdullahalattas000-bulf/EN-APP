@@ -12,7 +12,7 @@ on:
       - package.json
       - package-lock.json
       - plugins/**
-      - scripts/android-smoke.sh
+      - scripts/android-smoke.mjs
       - .github/workflows/android.yml
 
 permissions:
@@ -46,21 +46,22 @@ jobs:
       - run: ./gradlew assembleRelease --no-daemon -PreactNativeArchitectures=${{ matrix.abi }}
         working-directory: android
       - run: mv android/app/build/outputs/apk/release/app-release.apk en-app-${{ matrix.abi }}.apk
-      - uses: actions/upload-artifact@v5
+      - uses: actions/upload-artifact@v7
         with:
-          name: en-app-${{ matrix.abi }}
           path: en-app-${{ matrix.abi }}.apk
+          archive: false # so the link downloads the APK itself, ready to install on a phone
 
   smoke:
     needs: build
     runs-on: ubuntu-latest
     env:
       IMAGE: system-images;android-35;google_apis;x86_64
+      ANDROID_AVD_HOME: /home/runner/.android/avd # avdmanager and the emulator default to different places
     steps:
       - uses: actions/checkout@v5
-      - uses: actions/download-artifact@v5
+      - uses: actions/download-artifact@v8
         with:
-          name: en-app-x86_64
+          name: en-app-x86_64.apk
       - name: Start an emulator
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm.rules
@@ -68,12 +69,18 @@ jobs:
           sudo udevadm trigger --name-match=kvm
           tools=$ANDROID_HOME/cmdline-tools/latest/bin
           yes | $tools/sdkmanager --install emulator platform-tools "$IMAGE" >/dev/null || true
+          mkdir -p "$ANDROID_AVD_HOME"
           echo no | $tools/avdmanager create avd -n phone -k "$IMAGE" -d pixel_6
           echo "$ANDROID_HOME/platform-tools" >>"$GITHUB_PATH"
           nohup $ANDROID_HOME/emulator/emulator -avd phone -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect -memory 4096 >emulator.log 2>&1 &
-          timeout 300 $ANDROID_HOME/platform-tools/adb wait-for-device shell 'while [ -z "$(getprop sys.boot_completed)" ]; do sleep 2; done'
-      - run: scripts/android-smoke.sh en-app-x86_64.apk screenshots
-      - uses: actions/upload-artifact@v5
+          for _ in $(seq 100); do
+            [ "$($ANDROID_HOME/platform-tools/adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = 1 ] && exit 0
+            sleep 3
+          done
+          cat emulator.log
+          exit 1
+      - run: node scripts/android-smoke.mjs en-app-x86_64.apk screenshots
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: android-screenshots

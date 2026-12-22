@@ -1,7 +1,10 @@
 import { router, type Href } from 'expo-router';
+import { useHeaderHeight } from 'expo-router/react-navigation';
 import type { ReactNode, Ref } from 'react';
 import {
   ActivityIndicator,
+  KeyboardAvoidingView,
+  Platform,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -67,6 +70,7 @@ export function Screen({
   withNav?: boolean;
 }) {
   const insets = useSafeAreaInsets();
+  const headerHeight = useHeaderHeight();
   const inner = (
     <View style={[styles.inner, withNav && { paddingBottom: NavClearance, paddingTop: insets.top + Spacing.xl }]}>
       {children}
@@ -74,9 +78,16 @@ export function Screen({
   );
   if (!scroll) return <View style={styles.screen}>{inner}</View>;
   return (
-    <ScrollView ref={scrollRef} style={styles.screen} contentContainerStyle={styles.scrollContent} keyboardShouldPersistTaps="handled">
-      {inner}
-    </ScrollView>
+    // Android draws the app behind the keyboard, so make room for it or it covers the inputs.
+    <KeyboardAvoidingView
+      style={styles.screen}
+      behavior="padding"
+      enabled={Platform.OS === 'android'}
+      keyboardVerticalOffset={headerHeight}>
+      <ScrollView ref={scrollRef} style={styles.screen} contentContainerStyle={styles.scrollContent} keyboardShouldPersistTaps="handled">
+        {inner}
+      </ScrollView>
+    </KeyboardAvoidingView>
   );
 }
 
