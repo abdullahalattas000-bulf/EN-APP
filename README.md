@@ -55,3 +55,8 @@ Every push to `main` builds the web version and publishes it to GitHub Pages
 Build it locally with `npm run build:web -- /EN-APP` (output in `dist/`).
 It is a PWA: on iPhone open the link in Safari → Share → "Add to Home Screen";
 on Android open it in Chrome → ⋮ → "Install app".
+
+## Android app
+
+`.github/workflows/android.yml` builds an installable APK on every push to `main`
+(artifact `en-app-arm64-v8a.apk`) and opens the main screens on an emulator to check them.
