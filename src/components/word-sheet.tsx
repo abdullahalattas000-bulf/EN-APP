@@ -1,13 +1,13 @@
 import { useEffect, useState } from 'react';
 import { ActivityIndicator, Modal, Pressable, StyleSheet, TextInput, View } from 'react-native';
 
-import { Colors, MaxContentWidth, Palette, Radius, Spacing } from '@/constants/theme';
+import { Colors, MaxContentWidth, Palette, Radius, Spacing, tint } from '@/constants/theme';
 import { speak } from '@/lib/speech';
 import { addWord, createList, DEFAULT_LIST_ID, useAppState } from '@/lib/store';
 import { normalizeWord } from '@/lib/text';
 import { translate, TranslationError } from '@/lib/translate';
 
-import { AText, Button, Chip, EText, Row } from './ui';
+import { AText, Button, Chip, EText, IconButton, Row } from './ui';
 
 interface Props {
   visible: boolean;
@@ -96,21 +96,21 @@ export function WordSheet({ visible, word, sentence, sentenceAr, glossary, sourc
             <Row style={{ justifyContent: 'space-between' }}>
               <Row>
                 <EText style={styles.word}>{word}</EText>
-                <Button small variant="light" title="🔊 اسمع" onPress={() => speak(word)} />
+                <IconButton icon="volume-2" label="اسمع" onPress={() => speak(word)} />
               </Row>
-              <Button small variant="ghost" title="إغلاق" onPress={onClose} />
+              <IconButton variant="ghost" icon="x" label="إغلاق" onPress={onClose} />
             </Row>
 
             <View style={[styles.box, styles.wordBox]}>
-              {wordTr.loading ? <ActivityIndicator color={Palette.ink} /> : null}
+              {wordTr.loading ? <ActivityIndicator color={Palette.yellow} /> : null}
               {wordTr.value ? <AText style={styles.translation}>{wordTr.value}</AText> : null}
-              {wordTr.error ? <AText style={[styles.error, { color: Palette.ink }]}>{wordTr.error}</AText> : null}
+              {wordTr.error ? <AText style={styles.error}>{wordTr.error}</AText> : null}
             </View>
 
             <View style={styles.box}>
               <EText style={styles.sentence}>{sentence}</EText>
               <Row>
-                <Button small variant="ghost" title="🔊 اسمع الجملة" onPress={() => speak(sentence, { rate: 0.85 })} />
+                <Button small variant="ghost" icon="volume-2" title="اسمع الجملة" onPress={() => speak(sentence, { rate: 0.85 })} />
                 {!showSentence ? (
                   <Button small variant="primary" title="ترجمة الجملة" onPress={() => setShowSentence(true)} />
                 ) : null}
@@ -125,7 +125,7 @@ export function WordSheet({ visible, word, sentence, sentenceAr, glossary, sourc
               {lists.map((l) => (
                 <Chip key={l.id} label={l.name} selected={l.id === listId} onPress={() => setListId(l.id)} />
               ))}
-              <Chip label="+ قائمة جديدة" onPress={() => setCreating((c) => !c)} />
+              <Chip icon="plus" label="قائمة جديدة" onPress={() => setCreating((c) => !c)} />
             </Row>
             {creating ? (
               <Row>
@@ -133,7 +133,8 @@ export function WordSheet({ visible, word, sentence, sentenceAr, glossary, sourc
                   value={newListName}
                   onChangeText={setNewListName}
                   placeholder="اسم القائمة"
-                  style={styles.input}
+                 placeholderTextColor={Colors.muted}
+                 style={styles.input}
                   onSubmitEditing={onCreateList}
                   autoFocus
                 />
@@ -142,7 +143,8 @@ export function WordSheet({ visible, word, sentence, sentenceAr, glossary, sourc
             ) : null}
 
             <Button
-              title={alreadyIn ? '✓ محفوظة في هذي القائمة' : 'أضف لقائمتي'}
+              icon={alreadyIn ? 'check' : 'plus'}
+              title={alreadyIn ? 'محفوظة في هذي القائمة' : 'أضف لقائمتي'}
               onPress={onAdd}
               disabled={!!alreadyIn || !wordTr.value}
               variant={alreadyIn ? 'secondary' : 'primary'}
@@ -189,8 +191,8 @@ const styles = StyleSheet.create({
     padding: Spacing.md,
     gap: Spacing.sm,
   },
-  wordBox: { backgroundColor: Palette.yellow },
-  translation: { fontSize: 22, fontWeight: '800', color: Palette.ink },
+  wordBox: { backgroundColor: tint(Palette.yellow) },
+  translation: { fontSize: 22, lineHeight: 34, fontWeight: '600', color: Palette.yellow },
   sentence: { fontSize: 16, lineHeight: 26 },
   error: { color: Colors.danger },
   label: { color: Colors.muted, fontSize: 14 },
@@ -201,7 +203,7 @@ const styles = StyleSheet.create({
     borderColor: Colors.border,
     backgroundColor: Palette.surface2,
     color: Colors.text,
-    borderRadius: Radius.pill,
+    borderRadius: Radius.md,
     paddingHorizontal: Spacing.lg,
     paddingVertical: Spacing.sm,
     textAlign: 'right',

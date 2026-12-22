@@ -4,17 +4,17 @@ import { StyleSheet, View } from 'react-native';
 
 import { InteractiveText, type WordSelection } from '@/components/interactive-text';
 import { Quiz } from '@/components/quiz';
-import { AText, Button, Card, Chip, EText, LevelBadge, Row, Screen, NotFound, AudioWarning } from '@/components/ui';
+import { AText, Card, Chip, EText, IconButton, Row, Screen, TitleRow, NotFound, AudioWarning } from '@/components/ui';
 import { WordSheet } from '@/components/word-sheet';
 import { LISTENING } from '@/content/listening';
-import { Colors, Palette, Radius, Spacing } from '@/constants/theme';
+import { Colors, Palette, Radius, Spacing, tint } from '@/constants/theme';
 import { useAppState } from '@/lib/store';
 import { normalizeWord } from '@/lib/text';
 import { translate, TranslationError } from '@/lib/translate';
 import { usePlayer, type Segment } from '@/lib/use-player';
 
 const SPEEDS = [0.75, 1, 1.25];
-const SPEAKER_COLORS = [Palette.yellow, Palette.lime, Palette.coral, Palette.orange];
+const SPEAKER_COLORS = [Palette.yellow, Palette.sky, Palette.coral, Palette.lime];
 
 export default function ListeningPlayer() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -62,7 +62,7 @@ export default function ListeningPlayer() {
   );
 
   if (!item) {
-    return <NotFound message="ما لقينا هذا المقطع." listHref="/listening" listTitle="🎧 كل مقاطع الاستماع" />;
+    return <NotFound message="ما لقينا هذا المقطع." listHref="/listening" listTitle="كل مقاطع الاستماع" />;
   }
 
   const toggleTranslation = async () => {
@@ -104,25 +104,24 @@ export default function ListeningPlayer() {
     <>
       <Stack.Screen options={{ title: item.titleAr }} />
       <Screen>
-        <Row style={{ justifyContent: 'space-between' }}>
-          <EText style={styles.title}>{item.title}</EText>
-          <LevelBadge level={item.level} />
-        </Row>
+        <TitleRow title={item.title} level={item.level} />
 
         <Card color={Palette.purple} style={{ gap: Spacing.md }}>
-          {/* Fixed left-to-right so ⏮ (previous) sits on the left and ⏭ (next) on the right. */}
-          <Row style={{ justifyContent: 'center', flexWrap: 'nowrap', flexDirection: 'row' }}>
-            <Button variant="dark" small title="⏮" onPress={() => player.playFrom(Math.max(0, player.index - 1))} />
-            <Button
+          {/* Fixed left-to-right so previous sits on the left and next on the right. */}
+          <Row style={{ justifyContent: 'center', flexWrap: 'nowrap', flexDirection: 'row', gap: Spacing.lg }}>
+            <IconButton variant="dark" size={48} icon="skip-back" label="الجملة السابقة" onPress={() => player.playFrom(Math.max(0, player.index - 1))} />
+            <IconButton
               variant="light"
-              title={player.playing ? '⏸ إيقاف' : player.index > 0 ? '▶ كمّل' : '▶ شغّل'}
+              size={72}
+              icon={player.playing ? 'pause' : 'play'}
+              label={player.playing ? 'إيقاف' : player.index > 0 ? 'كمّل' : 'شغّل'}
               onPress={player.toggle}
-              style={{ minWidth: 140 }}
             />
-            <Button
+            <IconButton
               variant="dark"
-              small
-              title="⏭"
+              size={48}
+              icon="skip-forward"
+              label="الجملة التالية"
               onPress={() => player.playFrom(Math.min(segments.length - 1, player.index + 1))}
             />
           </Row>
@@ -141,8 +140,9 @@ export default function ListeningPlayer() {
             ))}
           </Row>
           <Row style={{ justifyContent: 'center' }}>
-            <Chip label={hidden ? '👁 اكشف النص' : '🙈 إخفاء النص (تحدي)'} selected={hidden} selectedColor={Palette.yellow} onPress={() => setHidden((h) => !h)} />
+            <Chip icon={hidden ? 'eye' : 'eye-off'} label={hidden ? 'اكشف النص' : 'تحدي: أخفِ النص'} selected={hidden} selectedColor={Palette.yellow} onPress={() => setHidden((h) => !h)} />
             <Chip
+              icon="languages"
               label={trLoading ? 'جاري الترجمة...' : showTr ? 'إخفاء الترجمة' : 'ترجمة الكل'}
               selected={showTr}
               selectedColor={Palette.yellow}
@@ -168,13 +168,13 @@ export default function ListeningPlayer() {
             <View key={li} style={[styles.line, active && styles.lineActive]}>
               <Row style={{ justifyContent: 'space-between' }}>
                 {spk ? (
-                  <View style={[styles.speaker, { backgroundColor: color! }]}>
-                    <EText style={styles.speakerText}>{item.speakers![spk]}</EText>
+                  <View style={[styles.speaker, { backgroundColor: tint(color!) }]}>
+                    <EText style={[styles.speakerText, { color: color! }]}>{item.speakers![spk]}</EText>
                   </View>
                 ) : (
                   <View />
                 )}
-                <Button small variant="secondary" title="↻ أعد السطر" onPress={() => player.playFrom(firstSegOfLine(li), false)} />
+                <IconButton icon="rotate-ccw" label="أعد السطر" size={38} onPress={() => player.playFrom(firstSegOfLine(li), false)} />
               </Row>
               <InteractiveText
                 paragraphs={[line.sentences]}
@@ -208,11 +208,10 @@ export default function ListeningPlayer() {
 }
 
 const styles = StyleSheet.create({
-  title: { fontSize: 26, lineHeight: 34, fontWeight: '800' },
-  progress: { color: '#E4DBFF', fontSize: 13, textAlign: 'center' },
+  progress: { color: Colors.onPrimarySoft, fontSize: 13, textAlign: 'center' },
   trError: { backgroundColor: Colors.dangerSoft, borderRadius: Radius.md, padding: Spacing.md },
   line: { backgroundColor: Colors.card, borderRadius: Radius.lg, padding: Spacing.lg, gap: Spacing.sm, borderWidth: 2, borderColor: Colors.card },
   lineActive: { borderColor: Palette.lime },
   speaker: { borderRadius: Radius.pill, paddingHorizontal: 12, paddingVertical: 2 },
-  speakerText: { color: Palette.ink, fontWeight: '800', fontSize: 14, lineHeight: 22 },
+  speakerText: { fontWeight: '600', fontSize: 14, lineHeight: 22 },
 });

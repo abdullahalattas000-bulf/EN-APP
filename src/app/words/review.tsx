@@ -2,7 +2,8 @@ import { Stack, useLocalSearchParams } from 'expo-router';
 import { useEffect, useMemo, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
-import { AText, Button, Card, EText, FontText, LevelBadge, Row, Screen } from '@/components/ui';
+import { Icon } from '@/components/icon';
+import { AText, Button, Card, EText, LevelBadge, ProgressBar, IconButton, Row, Screen } from '@/components/ui';
 import { ExampleSentence, MySentences, useWordContent } from '@/components/vocab-parts';
 import { Colors, Palette, Spacing } from '@/constants/theme';
 import { POS_AR, vocabById, vocabFor, type VocabWord } from '@/content/vocab';
@@ -33,7 +34,7 @@ export default function WordsReview() {
       <Screen>
         <Stack.Screen options={{ title: 'مذاكرة الكلمات' }} />
         <Card color={Palette.lime} style={{ alignItems: 'center', padding: Spacing.xxl }}>
-          <FontText script="en" style={{ fontSize: 56 }}>🎉</FontText>
+          <Icon name="party-popper" size={56} color={Palette.ink} />
           <AText style={[styles.h1, { color: Palette.ink, textAlign: 'center' }]}>
             {done ? 'خلصت!' : 'ما عليك شي الحين'}
           </AText>
@@ -65,6 +66,7 @@ export default function WordsReview() {
   return (
     <Screen>
       <Stack.Screen options={{ title: level === 'all' ? 'مراجعة الكلمات' : `كلمات ${level}` }} />
+      <ProgressBar value={done / (done + queue.length)} color={Palette.lime} />
       <Row style={{ justifyContent: 'space-between' }}>
         <AText style={styles.muted}>باقي {queue.length}</AText>
         <AText style={styles.muted}>جاوبت {done}</AText>
@@ -92,15 +94,15 @@ function FlashCard({ w, onAnswer, onKnown }: { w: VocabWord; onAnswer: (correct:
           <Row>
             <LevelBadge level={w.level} inverted />
             <AText style={[styles.tag, { color: isNew ? Palette.white : Palette.ink }]}>
-              {hard ? 'كلمة صعبة 💪' : isNew ? 'كلمة جديدة' : `صح ${progress?.streak ?? 0} من ${MASTER_STREAK} ورا بعض`}
+              {hard ? 'كلمة صعبة' : isNew ? 'كلمة جديدة' : `صح ${progress?.streak ?? 0} من ${MASTER_STREAK} ورا بعض`}
             </AText>
           </Row>
-          <Button small variant="dark" title="🔊" onPress={() => speak(w.word)} />
+          <IconButton variant="dark" icon="volume-2" label="اسمع" onPress={() => speak(w.word)} />
         </Row>
         <EText style={[styles.word, { color: isNew ? Palette.white : Palette.ink }]}>{w.word}</EText>
-        <AText style={{ color: isNew ? '#E4DBFF' : Palette.ink, opacity: 0.8 }}>{w.pos.map((x) => POS_AR[x] ?? x).join('، ')}</AText>
+        <AText style={{ color: isNew ? Colors.onPrimarySoft : Palette.ink, opacity: 0.8 }}>{w.pos.map((x) => POS_AR[x] ?? x).join('، ')}</AText>
         {!revealed ? (
-          <AText style={{ color: isNew ? '#E4DBFF' : Palette.ink, marginTop: Spacing.md }}>وش معناها؟ فكّر وبعدين اكشف.</AText>
+          <AText style={{ color: isNew ? Colors.onPrimarySoft : Palette.ink, marginTop: Spacing.md }}>وش معناها؟ فكّر وبعدين اكشف.</AText>
         ) : (
           <AText style={[styles.ar, { color: isNew ? Palette.yellow : Palette.ink }]}>{ar || arError || '...'}</AText>
         )}
@@ -109,13 +111,13 @@ function FlashCard({ w, onAnswer, onKnown }: { w: VocabWord; onAnswer: (correct:
       {!revealed ? (
         <>
           <Button title="اكشف المعنى" onPress={() => setRevealed(true)} />
-          <Button variant="ghost" small title="أعرفها زين، لا تكررها ✓" onPress={onKnown} />
+          <Button variant="ghost" small icon="check" title="أعرفها زين، لا تكررها" onPress={onKnown} />
         </>
       ) : (
         <>
           <Row style={{ gap: Spacing.md }}>
-            <Button variant="light" title="✓ عرفتها" onPress={() => onAnswer(true)} style={{ flex: 1 }} />
-            <Button variant="danger" title="✗ ما عرفتها" onPress={() => onAnswer(false)} style={{ flex: 1 }} />
+            <Button variant="light" icon="check" title="عرفتها" onPress={() => onAnswer(true)} style={{ flex: 1 }} />
+            <Button variant="danger" icon="x" title="ما عرفتها" onPress={() => onAnswer(false)} style={{ flex: 1 }} />
           </Row>
           <View style={{ gap: Spacing.sm }}>
             {examples.map((e, i) => (
@@ -132,9 +134,9 @@ function FlashCard({ w, onAnswer, onKnown }: { w: VocabWord; onAnswer: (correct:
 }
 
 const styles = StyleSheet.create({
-  h1: { fontSize: 26, fontWeight: '900' },
+  h1: { fontSize: 26, fontWeight: '700' },
   muted: { color: Colors.muted },
   tag: { fontSize: 13, fontWeight: '700' },
-  word: { fontSize: 44, lineHeight: 54, fontWeight: '900', marginTop: Spacing.md },
-  ar: { fontSize: 26, lineHeight: 38, fontWeight: '800', marginTop: Spacing.md },
+  word: { fontSize: 44, lineHeight: 54, fontWeight: '700', marginTop: Spacing.md },
+  ar: { fontSize: 26, lineHeight: 38, fontWeight: '600', marginTop: Spacing.md },
 });

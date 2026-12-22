@@ -1,7 +1,7 @@
 // Offline support for the installed web app.
 // Pages: network first (so new deploys show up), falling back to the cached app shell.
 // Hashed JS bundles, fonts and images: cache first.
-const CACHE = 'en-app-v1';
+const CACHE = 'en-app-v2';
 const SCOPE = self.registration.scope;
 
 self.addEventListener('install', (event) => {

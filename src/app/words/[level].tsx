@@ -1,6 +1,6 @@
 import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { useMemo, useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, TextInput, View } from 'react-native';
+import { Pressable, StyleSheet, TextInput, View } from 'react-native';
 
 import { AText, Button, Card, Chip, EText, LevelBadge, Row, Screen } from '@/components/ui';
 import { Colors, LevelColors, Palette, Radius, Spacing } from '@/constants/theme';
@@ -54,14 +54,14 @@ export default function LevelWords() {
         </Row>
         <AText style={[styles.title, { color: c.fg }]}>كلمات مستوى {level}</AText>
         <AText style={{ color: c.fg, opacity: 0.85 }}>
-          {VOCAB_SOURCE[level]} · حفظت {stats.mastered} · صعبة {stats.hard}
+          {VOCAB_SOURCE[level]}، حفظت {stats.mastered}، صعبة {stats.hard}
         </AText>
         <Button
           variant={c.fg === Palette.white ? 'light' : 'dark'}
-          title={stats.due ? `ذاكر (${stats.due} مراجعة + جديدة) ←` : 'ذاكر كلمات جديدة ←'}
+          title={stats.due ? `ذاكر (${stats.due} مراجعة + جديدة)` : 'ذاكر كلمات جديدة'}
           disabled={!toStudy}
           onPress={() => router.push({ pathname: '/words/review', params: { level } })}
-          style={{ alignSelf: 'flex-end', marginTop: Spacing.sm }}
+          style={{ marginTop: Spacing.md }}
         />
       </Card>
 
@@ -78,7 +78,7 @@ export default function LevelWords() {
         // English typed in: read left-to-right; empty or Arabic: right-aligned with the placeholder.
         style={[styles.search, /[A-Za-z]/.test(query) && { textAlign: 'left', writingDirection: 'ltr' }]}
       />
-      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chips}>
+      <Row>
         {FILTERS.map((f) => (
           <Chip
             key={f.key}
@@ -90,7 +90,7 @@ export default function LevelWords() {
             }}
           />
         ))}
-      </ScrollView>
+      </Row>
 
       <AText style={styles.muted}>{list.length.toLocaleString('en')} كلمة</AText>
       <View style={styles.list}>
@@ -104,7 +104,7 @@ export default function LevelWords() {
                   <EText style={styles.word}>{w.word}</EText>
                   <AText style={styles.pos} numberOfLines={1}>
                     {w.pos.map((p) => POS_AR[p] ?? p).join('، ')}
-                    {w.ar ? ` · ${w.ar}` : ''}
+                    {w.ar ? `: ${w.ar}` : ''}
                   </AText>
                 </View>
               </View>
@@ -118,18 +118,17 @@ export default function LevelWords() {
 }
 
 const styles = StyleSheet.create({
-  big: { fontSize: 40, lineHeight: 46, fontWeight: '900' },
-  title: { fontSize: 22, fontWeight: '800', marginTop: Spacing.sm },
+  big: { fontSize: 40, lineHeight: 46, fontWeight: '700' },
+  title: { fontSize: 22, fontWeight: '600', marginTop: Spacing.sm },
   search: {
     backgroundColor: Colors.card,
     color: Colors.text,
-    borderRadius: Radius.pill,
+    borderRadius: Radius.md,
     paddingHorizontal: Spacing.lg,
     paddingVertical: Spacing.md,
     fontSize: 16,
     textAlign: 'right',
   },
-  chips: { gap: Spacing.sm, flexDirection: 'row-reverse', flexGrow: 1 },
   muted: { color: Colors.muted, fontSize: 14 },
   list: { backgroundColor: Colors.card, borderRadius: Radius.lg, overflow: 'hidden' },
   row: {

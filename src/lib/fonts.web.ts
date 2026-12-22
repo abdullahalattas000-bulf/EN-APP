@@ -1,38 +1,29 @@
-// Web: one "AppFont" family built from Almarai (Arabic) and Inter (Latin) with unicode-range,
-// applied to the whole page. Weights map to the real files, so fontWeight works everywhere.
+// Web: one "AppFont" family built from Readex Pro (Arabic and Latin), applied to the whole page.
+// Weights map to the real files, so fontWeight works everywhere, including inputs.
 // Import each weight from its own path so only these files are bundled.
-import { Almarai_300Light } from '@expo-google-fonts/almarai/300Light';
-import { Almarai_400Regular } from '@expo-google-fonts/almarai/400Regular';
-import { Almarai_700Bold } from '@expo-google-fonts/almarai/700Bold';
-import { Almarai_800ExtraBold } from '@expo-google-fonts/almarai/800ExtraBold';
-import { Inter_400Regular } from '@expo-google-fonts/inter/400Regular';
-import { Inter_600SemiBold } from '@expo-google-fonts/inter/600SemiBold';
-import { Inter_700Bold } from '@expo-google-fonts/inter/700Bold';
-import { Inter_800ExtraBold } from '@expo-google-fonts/inter/800ExtraBold';
+import { ReadexPro_300Light } from '@expo-google-fonts/readex-pro/300Light';
+import { ReadexPro_400Regular } from '@expo-google-fonts/readex-pro/400Regular';
+import { ReadexPro_500Medium } from '@expo-google-fonts/readex-pro/500Medium';
+import { ReadexPro_600SemiBold } from '@expo-google-fonts/readex-pro/600SemiBold';
+import { ReadexPro_700Bold } from '@expo-google-fonts/readex-pro/700Bold';
 import { Asset } from 'expo-asset';
 import { useEffect, useState } from 'react';
 import type { TextStyle } from 'react-native';
 
-const ARABIC = 'U+0600-06FF, U+0750-077F, U+08A0-08FF, U+FB50-FDFF, U+FE70-FEFF, U+200C-200F';
-
-const FACES: [unknown, number, 'ar' | 'en'][] = [
-  [Almarai_300Light, 300, 'ar'],
-  [Almarai_400Regular, 400, 'ar'],
-  [Almarai_700Bold, 700, 'ar'],
-  [Almarai_800ExtraBold, 800, 'ar'],
-  [Inter_400Regular, 400, 'en'],
-  [Inter_600SemiBold, 600, 'en'],
-  [Inter_700Bold, 700, 'en'],
-  [Inter_800ExtraBold, 800, 'en'],
+const FACES: [unknown, number][] = [
+  [ReadexPro_300Light, 300],
+  [ReadexPro_400Regular, 400],
+  [ReadexPro_500Medium, 500],
+  [ReadexPro_600SemiBold, 600],
+  [ReadexPro_700Bold, 700],
 ];
 
 const STACK = `AppFont, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Noto Color Emoji'`;
 
 export function fontCss(): string {
-  const faces = FACES.map(([mod, weight, script]) => {
+  const faces = FACES.map(([mod, weight]) => {
     const uri = Asset.fromModule(mod as number).uri;
-    const range = script === 'ar' ? `unicode-range: ${ARABIC};` : '';
-    return `@font-face { font-family: 'AppFont'; src: url('${uri}') format('truetype'); font-weight: ${weight}; font-style: normal; font-display: swap; ${range} }`;
+    return `@font-face { font-family: 'AppFont'; src: url('${uri}') format('truetype'); font-weight: ${weight}; font-style: normal; font-display: swap; }`;
   }).join('\n');
   // RN-web gives every Text / TextInput its own font-family class, so override with !important.
   return `${faces}\nhtml, body, div, span, input, textarea, button { font-family: ${STACK} !important; }`;
@@ -54,7 +45,7 @@ export function useAppFonts(): boolean {
     const done = () => setReady(true);
     if (!fonts) return done();
     Promise.race([
-      Promise.all(['400 16px AppFont', '700 16px AppFont', '400 16px AppFont'].map((f, i) => fonts.load(f, i < 2 ? 'ابت' : 'abc'))),
+      Promise.all(['400 16px AppFont', '600 16px AppFont', '700 16px AppFont'].map((f) => fonts.load(f, 'ابت abc'))),
       new Promise((r) => setTimeout(r, 1500)),
     ]).finally(done);
   }, []);
@@ -62,7 +53,7 @@ export function useAppFonts(): boolean {
 }
 
 /** Web uses the AppFont family for everything; no per-component family needed. */
-export function fontFor(_weight: TextStyle['fontWeight'], _script: 'ar' | 'en'): string | undefined {
+export function fontFor(_weight: TextStyle['fontWeight']): string | undefined {
   return undefined;
 }
 

@@ -1,11 +1,9 @@
 import { useEffect, useMemo } from 'react';
-import { StyleSheet } from 'react-native';
 
 import { Quiz } from '@/components/quiz';
-import { AText, Button, Card, Screen } from '@/components/ui';
+import { Button, Heading, Screen } from '@/components/ui';
 import { LISTENING } from '@/content/listening';
 import { READING_TEXTS } from '@/content/reading-texts';
-import { Palette } from '@/constants/theme';
 import { buildPopQuiz, type QuizWord } from '@/lib/popquiz';
 import { getState, markPopQuiz } from '@/lib/store';
 import { goBack } from '@/lib/nav';
@@ -31,16 +29,9 @@ export default function PopQuiz() {
 
   return (
     <Screen>
-      <Card color={Palette.yellow}>
-        <AText style={styles.h1}>⚡ Pop Quiz</AText>
-        <AText style={{ color: Palette.ink }}>5 أسئلة سريعة من الكلمات اللي مرت عليك. جاوب بدون ما تفكر كثير!</AText>
-      </Card>
+      <Heading sub="5 أسئلة من الكلمات اللي مرت عليك. جاوب بدون ما تفكر كثير.">Pop Quiz</Heading>
       <Quiz key="quiz" questions={questions} title="الأسئلة" />
       <Button variant="ghost" title="خلصت" onPress={() => goBack('/writing')} />
     </Screen>
   );
 }
-
-const styles = StyleSheet.create({
-  h1: { fontSize: 26, fontWeight: '900', color: Palette.ink },
-});

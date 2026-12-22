@@ -1,8 +1,8 @@
 import { router } from 'expo-router';
 import { useMemo, useState } from 'react';
-import { ScrollView, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
-import { AText, Button, Card, Chip, EText, Heading, IconBubble, Row, Screen } from '@/components/ui';
+import { AText, Button, Card, Chip, EText, Heading, Row, Screen } from '@/components/ui';
 import { Colors, Palette, Radius, Spacing } from '@/constants/theme';
 import { isDue, isNew } from '@/lib/srs';
 import { useAppState } from '@/lib/store';
@@ -25,39 +25,45 @@ export default function CardsHome() {
 
   return (
     <Screen withNav>
-      <Heading sub="مراجعة ذكية مثل Anki">الفلاش كاردز</Heading>
+      <Heading sub="راجع كلماتك في وقتها قبل ما تنساها">الفلاش كاردز</Heading>
 
-      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chips}>
+      <Row>
         <Chip label="كل القوائم" selected={listId === 'all'} onPress={() => setListId('all')} />
         {lists.map((l) => (
           <Chip key={l.id} label={l.name} selected={listId === l.id} onPress={() => setListId(l.id)} />
         ))}
-      </ScrollView>
+      </Row>
 
       <Card color={Palette.yellow} style={{ padding: Spacing.xl }}>
-        <Row style={{ justifyContent: 'space-between' }}>
-          <IconBubble icon="🃏" />
-          <EText style={styles.big}>{toStudy}</EText>
-        </Row>
-        <AText style={styles.cardTitle}>{toStudy ? 'كاردز جاهزة للمراجعة' : 'ما عليك شي الحين 🎉'}</AText>
+        {toStudy ? (
+          <View style={styles.count}>
+            <EText style={styles.big}>{toStudy}</EText>
+            <AText style={[styles.cardTitle, { flex: 1 }]}>كارد جاهز للمراجعة</AText>
+          </View>
+        ) : (
+          <AText style={styles.cardTitle}>{stats.total ? 'ما عليك شي الحين' : 'ما عندك كاردز للحين'}</AText>
+        )}
         <AText style={styles.cardSub}>
           {stats.total === 0
-            ? 'أضف كلمات من القراءة وبتطلع لك هنا.'
-            : `${stats.due} للمراجعة · ${Math.min(stats.fresh, 15)} جديدة${stats.fresh > 15 ? ` (من ${stats.fresh})` : ''}`}
+            ? 'افتح نص قراءة، اضغط أي كلمة وأضفها لقائمتك، وبتطلع لك هنا.'
+            : `${stats.due} للمراجعة و ${Math.min(stats.fresh, 15)} جديدة${stats.fresh > 15 ? ` (من ${stats.fresh})` : ''}`}
         </AText>
+        {toStudy ? (
         <Button
           variant="dark"
-          title="ابدأ المراجعة ←"
-          disabled={!toStudy}
+          title="ابدأ المراجعة"
           onPress={() => router.push({ pathname: '/cards/review', params: { list: listId } })}
-          style={{ alignSelf: 'flex-end', marginTop: Spacing.sm }}
+          style={{ marginTop: Spacing.md }}
         />
+        ) : stats.total === 0 ? (
+          <Button variant="dark" icon="book-open" title="افتح القراءة" onPress={() => router.push('/reading')} style={{ marginTop: Spacing.md }} />
+        ) : null}
       </Card>
 
       <Row style={styles.statsRow}>
-        <Stat label="كل الكلمات" value={stats.total} color={Palette.surface} />
-        <Stat label="ثبّتها (أسبوع+)" value={stats.learned} color={Palette.lime} dark />
-        <Stat label="جديدة" value={stats.fresh} color={Palette.purple} />
+        <Stat label="كل الكلمات" value={stats.total} />
+        <Stat label="ثبّتها (أسبوع+)" value={stats.learned} color={Palette.lime} />
+        <Stat label="جديدة" value={stats.fresh} color={Palette.lavender} />
       </Row>
 
       <Card>
@@ -73,25 +79,24 @@ export default function CardsHome() {
   );
 }
 
-function Stat({ label, value, color, dark }: { label: string; value: number; color: string; dark?: boolean }) {
-  const fg = dark ? Palette.ink : Palette.white;
+function Stat({ label, value, color = Palette.white }: { label: string; value: number; color?: string }) {
   return (
-    <View style={[styles.stat, { backgroundColor: color }]}>
-      <EText style={[styles.statValue, { color: fg }]}>{value}</EText>
-      <AText style={[styles.statLabel, { color: fg }]}>{label}</AText>
+    <View style={styles.stat}>
+      <EText style={[styles.statValue, { color }]}>{value}</EText>
+      <AText style={styles.statLabel}>{label}</AText>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  chips: { flexDirection: 'row-reverse', gap: Spacing.sm, paddingVertical: 2, flexGrow: 1 },
-  big: { fontSize: 48, lineHeight: 56, fontWeight: '900', color: Palette.ink },
-  cardTitle: { fontSize: 22, fontWeight: '800', color: Palette.ink, marginTop: Spacing.sm },
-  cardSub: { color: Palette.ink, opacity: 0.75 },
+  count: { flexDirection: 'row-reverse', alignItems: 'center', gap: Spacing.md },
+  big: { fontSize: 48, lineHeight: 56, fontWeight: '700', color: Palette.ink },
+  cardTitle: { fontSize: 22, fontWeight: '600', lineHeight: 34, color: Palette.ink },
+  cardSub: { color: Palette.ink, opacity: 0.8 },
   statsRow: { flexWrap: 'nowrap' },
-  stat: { flex: 1, borderRadius: Radius.md, padding: Spacing.md, alignItems: 'center' },
-  statValue: { fontSize: 26, fontWeight: '900', textAlign: 'center' },
-  statLabel: { fontSize: 12, textAlign: 'center' },
-  h2: { fontSize: 18, fontWeight: '800' },
+  stat: { flex: 1, backgroundColor: Colors.card, borderRadius: Radius.md, padding: Spacing.md, alignItems: 'center' },
+  statValue: { fontSize: 26, fontWeight: '700', textAlign: 'center' },
+  statLabel: { fontSize: 13, lineHeight: 20, textAlign: 'center', color: Colors.muted },
+  h2: { fontSize: 18, fontWeight: '600' },
   muted: { color: Colors.muted, fontSize: 14 },
 });

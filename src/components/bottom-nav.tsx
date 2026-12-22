@@ -1,32 +1,34 @@
 import { router, usePathname, type Href } from 'expo-router';
-import { FontText } from '@/components/ui';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { Palette, Radius, Spacing } from '@/constants/theme';
+import { Icon, type IconName } from '@/components/icon';
+import { FontText } from '@/components/ui';
+import { Colors, MaxContentWidth, Palette, Radius, Spacing } from '@/constants/theme';
 
-const ITEMS: { href: Href; path: string; label: string; icon: string }[] = [
-  { href: '/', path: '/', label: 'الرئيسية', icon: '🏠' },
-  { href: '/reading', path: '/reading', label: 'القراءة', icon: '📖' },
-  { href: '/cards', path: '/cards', label: 'الكاردز', icon: '🃏' },
-  { href: '/lists', path: '/lists', label: 'قوائمي', icon: '🗂️' },
-  { href: '/placement', path: '/placement', label: 'مستواي', icon: '🎯' },
+const ITEMS: { href: Href; path: string; label: string; icon: IconName }[] = [
+  { href: '/', path: '/', label: 'الرئيسية', icon: 'house' },
+  { href: '/reading', path: '/reading', label: 'القراءة', icon: 'book-open' },
+  { href: '/cards', path: '/cards', label: 'الكاردز', icon: 'layers' },
+  { href: '/lists', path: '/lists', label: 'قوائمي', icon: 'bookmark' },
+  { href: '/placement', path: '/placement', label: 'مستواي', icon: 'target' },
 ];
 
-/** Screens that show the floating nav (the placement test hides it so it never covers answers). */
+/** Screens that show the bottom nav (the placement test hides it so it never covers answers). */
 export const NAV_PATHS = ['/', '/reading', '/cards', '/lists'];
 
-/** Floating rounded bottom navigation bar. */
+/** Bottom navigation: every item keeps its label, so nobody has to guess an icon. */
 export function BottomNav() {
   const pathname = usePathname();
   const insets = useSafeAreaInsets();
   if (!NAV_PATHS.includes(pathname)) return null;
 
   return (
-    <View pointerEvents="box-none" style={[styles.wrap, { bottom: Math.max(insets.bottom, Spacing.md) }]}>
+    <View style={[styles.wrap, { paddingBottom: Math.max(insets.bottom, Spacing.sm) }]}>
       <View style={styles.bar}>
         {ITEMS.map((item) => {
           const active = pathname === item.path;
+          const color = active ? Palette.white : Colors.muted;
           return (
             <Pressable
               key={item.path}
@@ -34,9 +36,13 @@ export function BottomNav() {
               accessibilityState={{ selected: active }}
               accessibilityLabel={item.label}
               onPress={() => !active && router.navigate(item.href)}
-              style={[styles.item, active && styles.itemActive]}>
-              <FontText script="ar" style={styles.icon}>{item.icon}</FontText>
-              {active ? <FontText script="ar" style={styles.label}>{item.label}</FontText> : null}
+              style={styles.item}>
+              <View style={[styles.pill, active && styles.pillActive]}>
+                <Icon name={item.icon} size={22} color={color} />
+              </View>
+              <FontText numberOfLines={1} style={[styles.label, { color }, active && { fontWeight: '600' }]}>
+                {item.label}
+              </FontText>
             </Pressable>
           );
         })}
@@ -46,32 +52,23 @@ export function BottomNav() {
 }
 
 const styles = StyleSheet.create({
-  wrap: { position: 'absolute', left: 0, right: 0, alignItems: 'center', paddingHorizontal: Spacing.lg },
-  bar: {
-    flexDirection: 'row-reverse',
-    backgroundColor: '#1F1F24',
-    borderRadius: Radius.pill,
-    padding: 6,
-    gap: 4,
-    borderWidth: 1,
-    borderColor: '#34343C',
-    shadowColor: '#000',
-    shadowOpacity: 0.5,
-    shadowRadius: 16,
-    shadowOffset: { width: 0, height: 6 },
-    elevation: 12,
-  },
-  item: {
-    flexDirection: 'row-reverse',
+  wrap: {
+    position: 'absolute',
+    left: 0,
+    right: 0,
+    bottom: 0,
     alignItems: 'center',
-    gap: 6,
-    height: 48,
-    minWidth: 48,
-    paddingHorizontal: 14,
-    borderRadius: Radius.pill,
-    justifyContent: 'center',
+    backgroundColor: Palette.surface,
+    borderTopLeftRadius: Radius.lg,
+    borderTopRightRadius: Radius.lg,
+    borderTopWidth: 1,
+    borderColor: Palette.surface2,
+    paddingTop: Spacing.sm,
+    paddingHorizontal: Spacing.sm,
   },
-  itemActive: { backgroundColor: Palette.yellow },
-  icon: { fontSize: 18 },
-  label: { color: Palette.ink, fontWeight: '800', fontSize: 14 },
+  bar: { flexDirection: 'row-reverse', width: '100%', maxWidth: MaxContentWidth },
+  item: { flex: 1, alignItems: 'center', gap: 2 },
+  pill: { width: 56, height: 32, borderRadius: Radius.pill, alignItems: 'center', justifyContent: 'center' },
+  pillActive: { backgroundColor: Palette.purple },
+  label: { fontSize: 12, lineHeight: 20 },
 });

@@ -69,9 +69,9 @@ export default function Dictation() {
       </Row>
 
       <Card color={Palette.purple} style={{ gap: Spacing.md }}>
-        <AText style={{ color: Palette.white, fontWeight: '800', fontSize: 18 }}>اسمع واكتب اللي تسمعه</AText>
+        <AText style={{ color: Palette.white, fontWeight: '600', fontSize: 18 }}>اسمع واكتب اللي تسمعه</AText>
         <Row style={{ justifyContent: 'center' }}>
-          <Button variant="light" title="🔊 اسمع" onPress={() => speak(item.en, { rate })} style={{ minWidth: 140 }} />
+          <Button variant="light" icon="volume-2" title="اسمع" onPress={() => speak(item.en, { rate })} style={{ minWidth: 140 }} />
         </Row>
         <Row style={{ justifyContent: 'center' }}>
           {SPEEDS.map((s) => (
@@ -111,10 +111,10 @@ export default function Dictation() {
           <AText style={[styles.h2, { color: acc >= 0.9 ? Palette.lime : acc >= 0.6 ? Palette.yellow : Palette.coral }]}>
             دقتك {Math.round(acc * 100)}%
           </AText>
-          <AText style={styles.mutedSmall}>أخضر = صح · أحمر = فاتتك · مشطوب = زيادة أو غلط</AText>
-          <FontText script="en" style={styles.diff}>
+          <AText style={styles.mutedSmall}>الأخضر صح، والأحمر فاتتك، والمشطوب زيادة أو غلط</AText>
+          <FontText style={styles.diff}>
             {diffWords(item.en, typed).map((p, k) => (
-              <FontText script="en" key={k} style={p.kind === 'ok' ? styles.ok : p.kind === 'missing' ? styles.missing : styles.wrong}>
+              <FontText key={k} style={p.kind === 'ok' ? styles.ok : p.kind === 'missing' ? styles.missing : styles.wrong}>
                 {p.text}{' '}
               </FontText>
             ))}
@@ -123,7 +123,7 @@ export default function Dictation() {
       ) : null}
 
       {checked ? (
-        <Button title={i + 1 === items.length ? 'النتيجة' : 'التالي ←'} onPress={next} />
+        <Button title={i + 1 === items.length ? 'النتيجة' : 'التالي'} onPress={next} />
       ) : (
         <View style={{ gap: Spacing.sm }}>
           <Button title="تحقق" onPress={check} disabled={!typed.trim()} />
@@ -135,8 +135,8 @@ export default function Dictation() {
 }
 
 const styles = StyleSheet.create({
-  h2: { fontSize: 18, fontWeight: '800' },
-  big: { fontSize: 56, lineHeight: 64, fontWeight: '900', textAlign: 'center' },
+  h2: { fontSize: 18, fontWeight: '600' },
+  big: { fontSize: 56, lineHeight: 64, fontWeight: '700', textAlign: 'center' },
   muted: { color: Colors.muted, fontSize: 14 },
   mutedSmall: { color: Colors.muted, fontSize: 13 },
   input: {
@@ -153,6 +153,6 @@ const styles = StyleSheet.create({
   },
   diff: { fontSize: 19, lineHeight: 32, textAlign: 'left', writingDirection: 'ltr' },
   ok: { color: Palette.lime },
-  missing: { color: Palette.ink, backgroundColor: Palette.coral, fontWeight: '800' },
+  missing: { color: Palette.ink, backgroundColor: Palette.coral, fontWeight: '600' },
   wrong: { color: Palette.coral, textDecorationLine: 'line-through' },
 });

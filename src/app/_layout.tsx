@@ -1,12 +1,12 @@
-import { DarkTheme, router, Stack, ThemeProvider } from 'expo-router';
+import { DarkTheme, Stack, ThemeProvider } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
-import { Pressable, View } from 'react-native';
+import { View } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
+import { AppHeader } from '@/components/app-header';
 import { BottomNav } from '@/components/bottom-nav';
-import { AText } from '@/components/ui';
 import { Colors } from '@/constants/theme';
 import { keepStorage } from '@/lib/backup-file';
 import { useAppFonts } from '@/lib/fonts';
@@ -41,17 +41,13 @@ export default function RootLayout() {
         <StatusBar style="light" />
         <View style={{ flex: 1, backgroundColor: Colors.bg }}>
           <Stack
-            screenOptions={({ navigation }) => ({
-              // Opened from a link or after a refresh: no history, so offer the home screen instead.
-              headerLeft: navigation.canGoBack() ? undefined : () => <HomeButton />,
-              headerStyle: { backgroundColor: Colors.bg },
-              headerTintColor: Colors.text,
-              headerTitleAlign: 'center',
-              headerTitleStyle: { fontWeight: '800' },
-              headerShadowVisible: false,
+            screenOptions={{
+              header: ({ navigation, options, back }) => (
+                <AppHeader title={options.title ?? ''} canGoBack={!!back} onBack={() => navigation.goBack()} />
+              ),
               contentStyle: { backgroundColor: Colors.bg },
               animation: 'fade',
-            })}>
+            }}>
             <Stack.Screen name="index" options={{ headerShown: false }} />
             <Stack.Screen name="placement/index" options={{ title: 'اختبار تحديد المستوى' }} />
             <Stack.Screen name="reading/index" options={{ headerShown: false }} />
@@ -59,8 +55,8 @@ export default function RootLayout() {
             <Stack.Screen name="reading/paste" options={{ title: 'الصق نصك' }} />
             <Stack.Screen name="lists/index" options={{ headerShown: false }} />
             <Stack.Screen name="cards/index" options={{ headerShown: false }} />
-            <Stack.Screen name="listening/index" options={{ title: 'الاستماع' }} />
-            <Stack.Screen name="writing/index" options={{ title: 'الكتابة' }} />
+            <Stack.Screen name="listening/index" options={{ title: '' }} />
+            <Stack.Screen name="writing/index" options={{ title: '' }} />
             <Stack.Screen name="writing/free" options={{ title: 'كتابة حرة' }} />
             <Stack.Screen name="writing/dictation" options={{ title: 'إملاء من السماع' }} />
             <Stack.Screen name="writing/quiz" options={{ title: 'Pop Quiz' }} />
@@ -73,7 +69,7 @@ export default function RootLayout() {
             <Stack.Screen name="youtube/index" options={{ title: '' }} />
             <Stack.Screen name="youtube/add" options={{ title: 'أضف فيديو' }} />
             <Stack.Screen name="youtube/[id]" options={{ title: 'يوتيوب' }} />
-            <Stack.Screen name="speaking/index" options={{ title: 'المحادثة' }} />
+            <Stack.Screen name="speaking/index" options={{ title: '' }} />
             <Stack.Screen name="speaking/[id]" options={{ title: 'المحادثة' }} />
             <Stack.Screen name="words/index" options={{ title: '' }} />
             <Stack.Screen name="words/[level]" options={{ title: 'الكلمات' }} />
@@ -84,18 +80,5 @@ export default function RootLayout() {
         </View>
       </ThemeProvider>
     </SafeAreaProvider>
-  );
-}
-
-function HomeButton() {
-  return (
-    <Pressable
-      onPress={() => router.replace('/')}
-      accessibilityRole="button"
-      accessibilityLabel="الرئيسية"
-      hitSlop={8}
-      style={({ pressed }) => ({ paddingHorizontal: 12, paddingVertical: 6, opacity: pressed ? 0.6 : 1 })}>
-      <AText style={{ fontSize: 15, fontWeight: '700' }}>🏠 الرئيسية</AText>
-    </Pressable>
   );
 }

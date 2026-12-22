@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
-import { AText, Button, Card, Row } from '@/components/ui';
+import { AText, Button, Card, CardTitle, Row } from '@/components/ui';
 import { Colors, Palette, Radius, Spacing } from '@/constants/theme';
 import { BackupError, backupFileName, backupSummary, makeBackup, parseBackup, type Backup, type BackupData } from '@/lib/backup';
 import { pickBackupFile, saveBackupFile } from '@/lib/backup-file';
@@ -19,7 +19,7 @@ function describe(data: BackupData) {
     `دروس قواعد: ${s.grammar}`,
     `كتابات: ${s.writing}`,
     `أيام مذاكرة: ${s.days}`,
-  ].join(' · ');
+  ].join('، ');
 }
 
 /** Settings: save all progress to a file, and bring it back on this or another device. */
@@ -34,7 +34,7 @@ export function BackupCard() {
     try {
       if (await saveBackupFile(backupFileName(), makeBackup(getState()))) {
         markBackup();
-        setStatus({ ok: true, msg: 'جهزنا ملف النسخة ✓ تأكد إنك حفظته في مكان آمن، مثل iCloud أو Google Drive.' });
+        setStatus({ ok: true, msg: 'جهزنا ملف النسخة. تأكد إنك حفظته في مكان آمن، مثل iCloud أو Google Drive.' });
       }
     } catch {
       setStatus({ ok: false, msg: 'ما قدرنا نحفظ النسخة. جرّب مرة ثانية.' });
@@ -57,7 +57,7 @@ export function BackupCard() {
     setRestoring(true);
     try {
       await restoreBackup(pending.data, pending.date);
-      setStatus({ ok: true, msg: 'رجع تقدمك من النسخة ✓' });
+      setStatus({ ok: true, msg: 'رجع تقدمك من النسخة' });
       setPending(null);
     } catch {
       setStatus({ ok: false, msg: 'ما فيه مساحة كافية على الجهاز، وتقدمك الحالي ما تغيّر.' });
@@ -68,7 +68,7 @@ export function BackupCard() {
 
   return (
     <Card>
-      <AText style={styles.h2}>💾 نسخة احتياطية من تقدمك</AText>
+      <CardTitle icon="save" color={Palette.sky}>نسخة احتياطية من تقدمك</CardTitle>
       <AText style={styles.muted}>
         تقدمك محفوظ على هذا الجهاز بس، ولو مسحت بيانات المتصفح أو حذفت التطبيق يضيع. احفظ نسخة في ملف كل فترة، وترجعها
         هنا أو على جهاز ثاني. مفتاح Claude ما يدخل في النسخة.
@@ -80,7 +80,7 @@ export function BackupCard() {
       </Row>
       {pending ? (
         <View style={styles.confirm}>
-          <AText style={{ fontWeight: '800' }}>نستبدل تقدمك الحالي بهالنسخة؟</AText>
+          <AText style={{ fontWeight: '600' }}>نستبدل تقدمك الحالي بهالنسخة؟</AText>
           <AText style={styles.muted}>
             النسخة{pending.date ? ` (${day(pending.date)})` : ''}: {describe(pending.data)}
           </AText>
@@ -98,7 +98,6 @@ export function BackupCard() {
 }
 
 const styles = StyleSheet.create({
-  h2: { fontSize: 18, fontWeight: '800' },
   muted: { color: Colors.muted, fontSize: 14 },
   confirm: { backgroundColor: Palette.surface2, borderRadius: Radius.md, padding: Spacing.lg, gap: Spacing.sm },
 });

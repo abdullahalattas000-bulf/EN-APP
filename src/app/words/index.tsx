@@ -2,7 +2,7 @@ import { router } from 'expo-router';
 import { useMemo } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
-import { AText, Button, Card, EText, Heading, IconBubble, LevelBadge, Row, Screen } from '@/components/ui';
+import { AText, Button, Card, EText, Heading, LevelBadge, ProgressBar, Row, Screen } from '@/components/ui';
 import { Colors, LevelColors, Palette, Radius, Spacing } from '@/constants/theme';
 import { VOCAB_SOURCE, vocabFor } from '@/content/vocab';
 import { LEVELS } from '@/lib/placement';
@@ -27,21 +27,20 @@ export default function WordsHome() {
     <Screen>
       <Heading sub="قوائم أكسفورد لكل مستوى">الكلمات</Heading>
 
-      <Card color={Palette.lime} style={{ padding: Spacing.xl }}>
-        <Row style={{ justifyContent: 'space-between' }}>
-          <IconBubble icon="🔤" />
-          <EText style={styles.big}>{mastered}</EText>
-        </Row>
-        <AText style={styles.cardTitle}>كلمة حفظتها من {total.toLocaleString('en')}</AText>
-        <AText style={styles.cardSub}>
+      <Card color={due ? Palette.orange : undefined} style={{ padding: Spacing.xl }}>
+        <View style={styles.total}>
+          <EText style={[styles.big, due ? { color: Palette.ink } : null]}>{mastered.toLocaleString('en')}</EText>
+          <AText style={[styles.cardTitle, due ? { color: Palette.ink } : null]}>كلمة حفظتها من {total.toLocaleString('en')}</AText>
+        </View>
+        <AText style={due ? { color: Palette.ink, opacity: 0.8 } : styles.muted}>
           {due ? `${due} كلمة تنتظر مراجعتك الحين.` : 'اختر مستوى وابدأ. الكلمة اللي تعرفها دايم تطلع من المراجعة.'}
         </AText>
         {due ? (
           <Button
             variant="dark"
-            title="راجع كل المستحق ←"
+            title="راجع كل المستحق"
             onPress={() => router.push({ pathname: '/words/review', params: { level: 'all' } })}
-            style={{ alignSelf: 'flex-end', marginTop: Spacing.sm }}
+            style={{ marginTop: Spacing.sm }}
           />
         ) : null}
       </Card>
@@ -60,13 +59,11 @@ export default function WordsHome() {
                 </Row>
                 <AText style={styles.count}>{stats.total.toLocaleString('en')} كلمة</AText>
               </Row>
-              <View style={styles.bar}>
-                <View style={[styles.barFill, { width: `${Math.max(pct * 100, started ? 2 : 0)}%`, backgroundColor: c.bg }]} />
-              </View>
+              <ProgressBar value={Math.max(pct, started ? 0.02 : 0)} color={c.bg} />
               <AText style={styles.meta}>
                 {started
-                  ? `حفظت ${stats.mastered} · تتعلم ${stats.learning} · صعبة ${stats.hard}${stats.due ? ` · ${stats.due} للمراجعة` : ''}`
-                  : `ما بدأت · ${VOCAB_SOURCE[level]}`}
+                  ? `حفظت ${stats.mastered}، تتعلم ${stats.learning}، صعبة ${stats.hard}${stats.due ? `، ${stats.due} للمراجعة` : ''}`
+                  : `ما بدأت، ${VOCAB_SOURCE[level]}`}
               </AText>
             </View>
           </Pressable>
@@ -90,9 +87,9 @@ export default function WordsHome() {
 }
 
 const styles = StyleSheet.create({
-  big: { fontSize: 44, lineHeight: 50, fontWeight: '900', color: Palette.ink },
-  cardTitle: { fontSize: 20, fontWeight: '800', color: Palette.ink, marginTop: Spacing.sm },
-  cardSub: { color: Palette.ink, opacity: 0.8 },
+  total: { flexDirection: 'row-reverse', alignItems: 'center', gap: Spacing.md },
+  big: { fontSize: 44, lineHeight: 56, fontWeight: '700', color: Palette.orange },
+  cardTitle: { flex: 1, fontSize: 19, lineHeight: 30, fontWeight: '600' },
   level: {
     backgroundColor: Colors.card,
     borderRadius: Radius.lg,
@@ -103,10 +100,8 @@ const styles = StyleSheet.create({
   },
   mine: { color: Palette.yellow, fontSize: 13, fontWeight: '700' },
   count: { color: Colors.muted, fontSize: 14 },
-  bar: { height: 8, borderRadius: 4, backgroundColor: Palette.surface2, overflow: 'hidden' },
-  barFill: { height: 8, borderRadius: 4 },
   meta: { color: Colors.muted, fontSize: 14 },
-  h2: { fontSize: 18, fontWeight: '800' },
+  h2: { fontSize: 18, fontWeight: '600' },
   muted: { color: Colors.muted, fontSize: 15, lineHeight: 24 },
   small: { color: Colors.muted, fontSize: 12, lineHeight: 20 },
 });
