@@ -8,6 +8,7 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { BottomNav } from '@/components/bottom-nav';
 import { AText } from '@/components/ui';
 import { Colors } from '@/constants/theme';
+import { keepStorage } from '@/lib/backup-file';
 import { useAppFonts } from '@/lib/fonts';
 import { loadStore, useStoreLoaded } from '@/lib/store';
 
@@ -25,6 +26,7 @@ export default function RootLayout() {
 
   useEffect(() => {
     loadStore();
+    keepStorage();
   }, []);
 
   useEffect(() => {

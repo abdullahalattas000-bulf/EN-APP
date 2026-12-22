@@ -1,4 +1,5 @@
 import type { Level } from '../lib/placement';
+import { ADVANCED_GRAMMAR } from './grammar-advanced';
 
 export interface GrammarLesson {
   id: string;
@@ -1028,4 +1029,6 @@ export const GRAMMAR: GrammarLesson[] = [
       },
     ],
   },
+  // ---------------- C1 and C2 ----------------
+  ...ADVANCED_GRAMMAR,
 ];

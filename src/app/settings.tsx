@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { StyleSheet, TextInput } from 'react-native';
 
+import { BackupCard } from '@/components/backup-card';
 import { AText, Button, Card, Row, Screen } from '@/components/ui';
 import { Colors, Palette, Radius, Spacing } from '@/constants/theme';
 import { AIError, checkSentence } from '@/lib/ai';
@@ -63,6 +64,7 @@ export default function Settings() {
         ) : null}
       </Row>
       {status ? <AText style={{ color: status.ok ? Palette.lime : Palette.coral }}>{status.msg}</AText> : null}
+      <BackupCard />
     </Screen>
   );
 }
