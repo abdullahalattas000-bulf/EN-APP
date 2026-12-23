@@ -27,9 +27,13 @@ const state: AppState = {
   grammarDone: { 'g-a1-be': 1 },
   videos: [{ id: 'v', videoId: 'x', title: 'V', level: 'B1', cues: [{ start: 0, text: 'Hi' }], addedAt: '2026-12-02T00:00:00.000Z' }],
   speakingDone: { cafe: 2 },
+  readingDone: { 'r-a1-1': '2026-12-02T12:00:00.000Z' },
+  listeningDone: { 'l-a1-1': '2026-12-02T13:00:00.000Z' },
+  readerFontSize: 'lg',
   vocab: { 'A1:apple': { right: 1, wrong: 0, streak: 1, mine: [] } },
   activeDays: ['2026-12-02'],
   lastBackup: null,
+  lastSyncedAt: null,
 };
 
 test('a backup brings back everything except the Claude key', () => {
@@ -37,10 +41,21 @@ test('a backup brings back everything except the Claude key', () => {
   const raw = makeBackup(state, now);
   assert.ok(!raw.includes('sk-ant-secret'));
   const back = parseBackup(raw);
-  const { apiKey: _key, lastBackup: _last, ...rest } = state;
+  const { apiKey: _key, lastBackup: _last, lastSyncedAt: _sync, ...rest } = state;
   assert.deepEqual(back.data, JSON.parse(JSON.stringify(rest)));
   assert.equal(back.date, now.toISOString());
   assert.deepEqual(backupSummary(back.data), { level: 'B1', saved: 1, studied: 1, grammar: 1, writing: 1, days: 1 });
+});
+
+test('older v1 backups without readingDone/listeningDone/readerFontSize restore with defaults', () => {
+  const obj = JSON.parse(makeBackup(state));
+  delete obj.data.readingDone;
+  delete obj.data.listeningDone;
+  delete obj.data.readerFontSize;
+  const back = parseBackup(JSON.stringify(obj));
+  assert.deepEqual(back.data.readingDone, {});
+  assert.deepEqual(back.data.listeningDone, {});
+  assert.equal(back.data.readerFontSize, 'md');
 });
 
 test('files that are not a usable backup are refused', () => {

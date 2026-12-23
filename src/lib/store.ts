@@ -70,13 +70,23 @@ export interface AppState {
   videos: StudyVideo[];
   /** Finished speaking sessions count per scenario id. */
   speakingDone: Record<string, number>;
+  /** Completed reading text ids mapped to ISO completion timestamp. */
+  readingDone: Record<string, string>;
+  /** Completed listening item ids mapped to ISO completion timestamp. */
+  listeningDone: Record<string, string>;
+  /** Preferred text size in reading and listening screens. */
+  readerFontSize: ReaderFontSize;
   /** Words section progress, by vocab word id ("A1:apple"). */
   vocab: Record<string, VocabProgress>;
   /** Local days ("2026-12-14") with any study, for the home screen streak. */
   activeDays: string[];
   /** When the last backup file was saved, for the settings screen. */
   lastBackup: string | null;
+  /** When the last cloud sync with Supabase succeeded (local-only). */
+  lastSyncedAt: string | null;
 }
+
+export type ReaderFontSize = 'sm' | 'md' | 'lg';
 
 const STORAGE_KEY = 'enapp-state-v1';
 export const DEFAULT_LIST_ID = 'default';
@@ -95,9 +105,13 @@ const initial: AppState = {
   grammarDone: {},
   videos: [],
   speakingDone: {},
+  readingDone: {},
+  listeningDone: {},
+  readerFontSize: 'md',
   vocab: {},
   activeDays: [],
   lastBackup: null,
+  lastSyncedAt: null,
 };
 
 let state: AppState = initial;
@@ -304,10 +318,51 @@ export function cacheTranslation(key: string, value: string) {
   setState((s) => ({ ...s, translationCache: { ...s.translationCache, [key]: value } }));
 }
 
-// ---------- Backup ----------
+export function updateWordTranslation(id: string, translation: string) {
+  const clean = translation.trim();
+  if (!clean) return;
+  setState((s) => ({
+    ...s,
+    words: s.words.map((w) => (w.id === id ? { ...w, translation: clean } : w)),
+  }));
+}
+
+export function toggleReadingDone(id: string, now = new Date()) {
+  if (state.readingDone?.[id]) {
+    setState((s) => {
+      const next = { ...(s.readingDone ?? {}) };
+      delete next[id];
+      return { ...s, readingDone: next };
+    });
+    return;
+  }
+  study((s) => ({ ...s, readingDone: { ...(s.readingDone ?? {}), [id]: now.toISOString() } }));
+}
+
+export function toggleListeningDone(id: string, now = new Date()) {
+  if (state.listeningDone?.[id]) {
+    setState((s) => {
+      const next = { ...(s.listeningDone ?? {}) };
+      delete next[id];
+      return { ...s, listeningDone: next };
+    });
+    return;
+  }
+  study((s) => ({ ...s, listeningDone: { ...(s.listeningDone ?? {}), [id]: now.toISOString() } }));
+}
+
+export function setReaderFontSize(readerFontSize: ReaderFontSize) {
+  setState((s) => ({ ...s, readerFontSize }));
+}
+
+// ---------- Backup & Cloud Sync ----------
 
 export function markBackup(now = new Date()) {
   setState((s) => ({ ...s, lastBackup: now.toISOString() }));
+}
+
+export function markSynced(now = new Date()) {
+  setState((s) => ({ ...s, lastSyncedAt: now.toISOString() }));
 }
 
 /**
@@ -315,7 +370,13 @@ export function markBackup(now = new Date()) {
  * Written to storage right away; if that fails, nothing changes and the error is thrown.
  */
 export async function restoreBackup(data: BackupData, backupDate: string | null) {
-  const next: AppState = { ...initial, ...data, apiKey: state.apiKey, lastBackup: backupDate };
+  const next: AppState = {
+    ...initial,
+    ...data,
+    apiKey: state.apiKey,
+    lastBackup: backupDate,
+    lastSyncedAt: state.lastSyncedAt,
+  };
   if (!next.lists.some((l) => l.id === DEFAULT_LIST_ID)) next.lists = [...initial.lists, ...next.lists];
   if (saveTimer) clearTimeout(saveTimer);
   try {
@@ -328,4 +389,27 @@ export async function restoreBackup(data: BackupData, backupDate: string | null)
   emit();
 }
 
-export { newId };
+/**
+ * Replace local progress with cloud-synced data from Supabase while keeping local secrets/backup date.
+ */
+export async function applyRemoteState(data: BackupData, syncedAt: string) {
+  const next: AppState = {
+    ...initial,
+    ...data,
+    apiKey: state.apiKey,
+    lastBackup: state.lastBackup,
+    lastSyncedAt: syncedAt,
+  };
+  if (!next.lists.some((l) => l.id === DEFAULT_LIST_ID)) next.lists = [...initial.lists, ...next.lists];
+  if (saveTimer) clearTimeout(saveTimer);
+  try {
+    await AsyncStorage.setItem(STORAGE_KEY, JSON.stringify(next));
+  } catch (e) {
+    persist();
+    throw e;
+  }
+  state = next;
+  emit();
+}
+
+export { newId, subscribe as subscribeStore };

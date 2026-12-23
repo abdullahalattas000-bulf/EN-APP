@@ -8,14 +8,14 @@ import { Colors, MaxContentWidth, Palette, Radius, Spacing } from '@/constants/t
 
 const ITEMS: { href: Href; path: string; label: string; icon: IconName }[] = [
   { href: '/', path: '/', label: 'الرئيسية', icon: 'house' },
+  { href: '/words', path: '/words', label: 'الكلمات', icon: 'whole-word' },
   { href: '/reading', path: '/reading', label: 'القراءة', icon: 'book-open' },
+  { href: '/listening', path: '/listening', label: 'الاستماع', icon: 'headphones' },
   { href: '/cards', path: '/cards', label: 'الكاردز', icon: 'layers' },
-  { href: '/lists', path: '/lists', label: 'قوائمي', icon: 'bookmark' },
-  { href: '/placement', path: '/placement', label: 'مستواي', icon: 'target' },
 ];
 
 /** Screens that show the bottom nav (the placement test hides it so it never covers answers). */
-export const NAV_PATHS = ['/', '/reading', '/cards', '/lists'];
+export const NAV_PATHS = ['/', '/words', '/reading', '/listening', '/cards'];
 
 /** Bottom navigation: every item keeps its label, so nobody has to guess an icon. */
 export function BottomNav() {

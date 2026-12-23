@@ -26,7 +26,7 @@ export default function Lists() {
   };
 
   return (
-    <Screen withNav>
+    <Screen>
       <Heading sub={`${words.length} كلمة في ${lists.length} قوائم`}>قوائمي</Heading>
       <Row>
         {lists.map((l) => (

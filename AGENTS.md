@@ -39,3 +39,22 @@ Docs: https://docs.expo.dev/eas/index.md
 - If `ios/` and `android/` directories do not exist, they are generated (Continuous Native Generation). Never create or edit them by hand — configure native behavior in `app.json` and config plugins.
 - Expo Go only includes its bundled native modules. After adding a library with native code, the app needs a development build: `npx expo run:ios|android` locally, or `eas build --profile development`.
 - Prefer recommended Expo modules over third-party libraries, and check your available skills before adding dependencies. Docs: https://docs.expo.dev/versions/latest/index.md
+
+## EN APP Project Rules
+
+### Architecture & State
+- **Primary branch:** `main` (every push to `main` deploys the PWA to GitHub Pages via `.github/workflows/deploy-web.yml`).
+- **Local-first store:** All user progress lives in `src/lib/store.ts` persisted via `AsyncStorage` (and optionally synced to Supabase via `src/lib/sync.ts`).
+- **Secret hygiene:** `apiKey` (Claude API key) MUST stay on-device only — NEVER include it in backups (`src/lib/backup.ts`) or cloud sync (`src/lib/sync.ts`).
+- **Cross-platform:** Keep web (`*.web.ts` / `react-native-web`) and native (iOS/Android) working from a single codebase.
+
+### UI, RTL & Design System
+- Follow the design system in `docs/PLAN.md` section 4.6 and `src/constants/theme.ts`: deep aubergine background (`#14121D`), calm dark surfaces, one bold accent block per screen, Readex Pro font (`AText` for Arabic RTL, `EText` for English LTR), and Lucide line icons via `src/components/icon.tsx` (no emoji icons).
+- Arabic UI is laid out right-to-left explicitly (`flexDirection: 'row-reverse'`, `textAlign: 'right'`); English learning content is always left-to-right (`EText`).
+- Shared primitives live in `src/components/ui.tsx`.
+
+### Workflow & Task Tracking
+- Track active work in `TASKS.md` (Task, Owner, Status: `Pending` / `In Progress` / `Done`, Affected files).
+- Present a plan before modifying code for new multi-step goals, and delegate independent file-disjoint subtasks in parallel when possible.
+- Always run `npm test` and `npm run typecheck` before completing a task.
+

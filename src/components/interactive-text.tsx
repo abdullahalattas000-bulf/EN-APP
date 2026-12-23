@@ -3,6 +3,7 @@ import { StyleSheet, View } from 'react-native';
 
 import type { Sentence } from '@/content/reading-texts';
 import { Colors, Palette, Radius, Spacing } from '@/constants/theme';
+import type { ReaderFontSize } from '@/lib/store';
 import { normalizeWord, tokenAtChar, tokenize } from '@/lib/text';
 
 import { AText, FontText } from './ui';
@@ -13,6 +14,12 @@ export interface WordSelection {
   sentence: number;
   token: number;
 }
+
+const FONT_METRICS: Record<ReaderFontSize, { size: number; lineHeight: number; trSize: number; trLineHeight: number }> = {
+  sm: { size: 17, lineHeight: 30, trSize: 14, trLineHeight: 24 },
+  md: { size: 20, lineHeight: 36, trSize: 16, trLineHeight: 28 },
+  lg: { size: 24, lineHeight: 43, trSize: 19, trLineHeight: 33 },
+};
 
 interface Props {
   paragraphs: Sentence[][];
@@ -25,7 +32,7 @@ interface Props {
   spoken?: { paragraph: number; sentence: number; charIndex: number } | null;
   /** Challenge mode: words are covered by dark bars (shows length, hides the word). */
   hidden?: boolean;
-  fontSize?: number;
+  fontSize?: ReaderFontSize | number;
 }
 
 /**
@@ -40,9 +47,19 @@ export const InteractiveText = memo(function InteractiveText({
   onWordPress,
   spoken,
   hidden,
-  fontSize = 21,
+  fontSize = 'md',
 }: Props) {
-  const paragraphStyle = [styles.paragraph, { fontSize, lineHeight: Math.round(fontSize * 1.8) }];
+  const metrics =
+    typeof fontSize === 'number'
+      ? {
+          size: fontSize,
+          lineHeight: Math.round(fontSize * 1.8),
+          trSize: Math.max(14, Math.round(fontSize * 0.76)),
+          trLineHeight: Math.round(Math.max(14, Math.round(fontSize * 0.76)) * 1.75),
+        }
+      : FONT_METRICS[fontSize];
+  const paragraphStyle = [styles.paragraph, { fontSize: metrics.size, lineHeight: metrics.lineHeight }];
+  const translationStyle = [styles.translation, { fontSize: metrics.trSize, lineHeight: metrics.trLineHeight }];
   return (
     <View style={{ gap: Spacing.lg }}>
       {paragraphs.map((sentences, p) => (
@@ -87,7 +104,7 @@ export const InteractiveText = memo(function InteractiveText({
               );
             })}
           </FontText>
-          {paragraphTranslations?.[p] ? <AText style={styles.translation}>{paragraphTranslations[p]}</AText> : null}
+          {paragraphTranslations?.[p] ? <AText style={translationStyle}>{paragraphTranslations[p]}</AText> : null}
         </View>
       ))}
     </View>
@@ -96,8 +113,8 @@ export const InteractiveText = memo(function InteractiveText({
 
 const styles = StyleSheet.create({
   paragraph: {
-    fontSize: 21,
-    lineHeight: 38,
+    fontSize: 20,
+    lineHeight: 36,
     color: Colors.text,
     textAlign: 'left',
     writingDirection: 'ltr',

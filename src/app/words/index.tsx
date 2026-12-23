@@ -24,7 +24,7 @@ export default function WordsHome() {
   const total = rows.reduce((n, r) => n + r.stats.total, 0);
 
   return (
-    <Screen>
+    <Screen withNav>
       <Heading sub="قوائم أكسفورد لكل مستوى">الكلمات</Heading>
 
       <Card color={due ? Palette.orange : undefined} style={{ padding: Spacing.xl }}>

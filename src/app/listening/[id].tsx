@@ -1,25 +1,32 @@
 import { Stack, useLocalSearchParams } from 'expo-router';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 
 import { InteractiveText, type WordSelection } from '@/components/interactive-text';
 import { Quiz } from '@/components/quiz';
-import { AText, Card, Chip, EText, IconButton, Row, Screen, TitleRow, NotFound, AudioWarning } from '@/components/ui';
+import { AText, Button, Card, Chip, EText, FontText, IconButton, Row, Screen, TitleRow, NotFound, AudioWarning } from '@/components/ui';
 import { WordSheet } from '@/components/word-sheet';
 import { LISTENING } from '@/content/listening';
 import { Colors, Palette, Radius, Spacing, tint } from '@/constants/theme';
-import { useAppState } from '@/lib/store';
+import { setReaderFontSize, toggleListeningDone, useAppState, type ReaderFontSize } from '@/lib/store';
 import { normalizeWord } from '@/lib/text';
 import { translate, TranslationError } from '@/lib/translate';
 import { usePlayer, type Segment } from '@/lib/use-player';
 
 const SPEEDS = [0.75, 1, 1.25];
 const SPEAKER_COLORS = [Palette.yellow, Palette.sky, Palette.coral, Palette.lime];
+const FONT_OPTIONS: { key: ReaderFontSize; label: string; a11y: string }[] = [
+  { key: 'sm', label: 'A-', a11y: 'خط صغير' },
+  { key: 'md', label: 'A', a11y: 'خط متوسط' },
+  { key: 'lg', label: 'A+', a11y: 'خط كبير' },
+];
 
 export default function ListeningPlayer() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const item = LISTENING.find((l) => l.id === id);
   const words = useAppState((s) => s.words);
+  const readerFontSize = useAppState((s) => s.readerFontSize);
+  const listeningDone = useAppState((s) => s.listeningDone);
   const savedWords = useMemo(() => new Set(words.map((w) => normalizeWord(w.word))), [words]);
 
   const [rate, setRate] = useState(1);
@@ -64,6 +71,8 @@ export default function ListeningPlayer() {
   if (!item) {
     return <NotFound message="ما لقينا هذا المقطع." listHref="/listening" listTitle="كل مقاطع الاستماع" />;
   }
+
+  const isDone = !!listeningDone?.[item.id];
 
   const toggleTranslation = async () => {
     const run = ++trRun.current;
@@ -148,6 +157,22 @@ export default function ListeningPlayer() {
               selectedColor={Palette.yellow}
               onPress={toggleTranslation}
             />
+            <View style={styles.fontToggle} accessibilityRole="radiogroup" accessibilityLabel="حجم الخط">
+              {FONT_OPTIONS.map((opt) => {
+                const selected = readerFontSize === opt.key;
+                return (
+                  <Pressable
+                    key={opt.key}
+                    onPress={() => setReaderFontSize(opt.key)}
+                    accessibilityRole="radio"
+                    accessibilityLabel={opt.a11y}
+                    accessibilityState={{ checked: selected }}
+                    style={[styles.fontBtn, selected && styles.fontBtnActive]}>
+                    <FontText style={[styles.fontBtnText, selected && styles.fontBtnTextActive]}>{opt.label}</FontText>
+                  </Pressable>
+                );
+              })}
+            </View>
           </Row>
           {trError ? (
             <View accessibilityRole="alert" style={styles.trError}>
@@ -184,13 +209,20 @@ export default function ListeningPlayer() {
                 onWordPress={(sel) => onWordPress({ ...sel, paragraph: li })}
                 spoken={active ? { paragraph: 0, sentence: current.sentence, charIndex: player.charIndex } : null}
                 hidden={hidden}
-                fontSize={19}
+                fontSize={readerFontSize}
               />
             </View>
           );
         })}
 
         <Quiz questions={item.questions} />
+
+        <Button
+          icon="circle-check"
+          title={isDone ? 'تم الاستماع ✓' : 'علّم كمكتمل'}
+          variant={isDone ? 'accent' : 'secondary'}
+          onPress={() => toggleListeningDone(item.id)}
+        />
       </Screen>
 
       <WordSheet
@@ -214,4 +246,22 @@ const styles = StyleSheet.create({
   lineActive: { borderColor: Palette.lime },
   speaker: { borderRadius: Radius.pill, paddingHorizontal: 12, paddingVertical: 2 },
   speakerText: { fontWeight: '600', fontSize: 14, lineHeight: 22 },
+  fontToggle: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: Palette.surface2,
+    borderRadius: Radius.pill,
+    padding: 3,
+    gap: 2,
+  },
+  fontBtn: {
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+    borderRadius: Radius.pill,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  fontBtnActive: { backgroundColor: Palette.ink },
+  fontBtnText: { fontSize: 13, lineHeight: 20, fontWeight: '600', color: Palette.white },
+  fontBtnTextActive: { color: Palette.white },
 });

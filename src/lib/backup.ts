@@ -3,8 +3,8 @@
 import { LEVELS } from './placement';
 import type { AppState } from './store';
 
-/** The Claude key is left out on purpose: backup files get shared and stored in other places. */
-export type BackupData = Omit<AppState, 'apiKey' | 'lastBackup'>;
+/** The Claude key and local timestamps are left out on purpose: backups and cloud sync must not carry secrets. */
+export type BackupData = Omit<AppState, 'apiKey' | 'lastBackup' | 'lastSyncedAt'>;
 
 const APP = 'en-app';
 const VERSION = 1;
@@ -21,6 +21,7 @@ const isCard = (v: unknown) => isObject(v) && isDate(v.due) && isNumber(v.reps) 
 const listOf = (ok: (v: unknown) => boolean) => (v: unknown) => Array.isArray(v) && v.every(ok);
 const recordOf = (ok: (v: unknown) => boolean) => (v: unknown) => isObject(v) && Object.values(v).every(ok);
 const isSentence = (v: unknown) => isObject(v) && isText(v.en);
+const isFontSize = (v: unknown) => v === 'sm' || v === 'md' || v === 'lg';
 
 /** What each part must look like, so a damaged file is refused instead of breaking the app. */
 const CHECKS: { [K in keyof BackupData]: (v: unknown) => boolean } = {
@@ -54,6 +55,9 @@ const CHECKS: { [K in keyof BackupData]: (v: unknown) => boolean } = {
       listOf((c) => isObject(c) && isNumber(c.start) && isText(c.text))(v.cues),
   ),
   speakingDone: recordOf(isNumber),
+  readingDone: recordOf(isText),
+  listeningDone: recordOf(isText),
+  readerFontSize: isFontSize,
   vocab: recordOf(
     (p) =>
       isObject(p) &&
@@ -63,10 +67,22 @@ const CHECKS: { [K in keyof BackupData]: (v: unknown) => boolean } = {
   ),
   activeDays: listOf(isText),
 };
+
+/** Optional fields added after v1 launch: missing in older backup files, defaulted safely on restore. */
+const OPTIONAL_DEFAULTS: Partial<BackupData> = {
+  readingDone: {},
+  listeningDone: {},
+  readerFontSize: 'md',
+};
 const KEYS = Object.keys(CHECKS) as (keyof BackupData)[];
 
+/** Returns a secret-free copy of progress suitable for backups and cloud sync. */
+export function extractBackupData(state: AppState): BackupData {
+  return Object.fromEntries(KEYS.map((k) => [k, state[k]])) as unknown as BackupData;
+}
+
 export function makeBackup(state: AppState, now = new Date()): string {
-  const data = Object.fromEntries(KEYS.map((k) => [k, state[k]]));
+  const data = extractBackupData(state);
   return JSON.stringify({ app: APP, version: VERSION, date: now.toISOString(), data });
 }
 
@@ -78,6 +94,22 @@ export function backupFileName(now = new Date()): string {
 export interface Backup {
   date: string | null;
   data: BackupData;
+}
+
+/** Validates a raw BackupData object (used for both backup files and cloud sync payloads). */
+export function validateBackupData(raw: unknown): BackupData {
+  if (!isObject(raw)) throw new BackupError('البيانات المسترجعة غير صالحة.');
+  const data: Row = {};
+  for (const k of KEYS) {
+    const v = raw[k];
+    if (v === undefined && k in OPTIONAL_DEFAULTS) {
+      data[k] = OPTIONAL_DEFAULTS[k];
+      continue;
+    }
+    if (v === undefined || !CHECKS[k](v)) throw new BackupError('ملف النسخة ناقص أو متغيّر، فما استرجعنا منه شي.');
+    data[k] = v;
+  }
+  return data as unknown as BackupData;
 }
 
 /** Reads a backup file. Throws BackupError with a message for the learner when it can't be used. */
@@ -94,13 +126,8 @@ export function parseBackup(raw: string): Backup {
   if (!isNumber(file.version) || (file.version as number) > VERSION) {
     throw new BackupError('النسخة من إصدار أحدث من التطبيق. حدّث التطبيق وجرّب مرة ثانية.');
   }
-  const data: Row = {};
-  for (const k of KEYS) {
-    const v = file.data[k];
-    if (v === undefined || !CHECKS[k](v)) throw new BackupError('ملف النسخة ناقص أو متغيّر، فما استرجعنا منه شي.');
-    data[k] = v;
-  }
-  return { date: isDate(file.date) ? (file.date as string) : null, data: data as unknown as BackupData };
+  const data = validateBackupData(file.data);
+  return { date: isDate(file.date) ? (file.date as string) : null, data };
 }
 
 /** Numbers shown before replacing progress, so the learner can tell which copy is which. */

@@ -3,7 +3,7 @@ import { ActivityIndicator, Modal, Pressable, StyleSheet, TextInput, View } from
 
 import { Colors, MaxContentWidth, Palette, Radius, Spacing, tint } from '@/constants/theme';
 import { speak } from '@/lib/speech';
-import { addWord, createList, DEFAULT_LIST_ID, useAppState } from '@/lib/store';
+import { addWord, createList, DEFAULT_LIST_ID, updateWordTranslation, useAppState } from '@/lib/store';
 import { normalizeWord } from '@/lib/text';
 import { translate, TranslationError } from '@/lib/translate';
 
@@ -29,6 +29,8 @@ export function useTranslation(
   const [value, setValue] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
+  const [attempt, setAttempt] = useState(0);
+  const retry = () => setAttempt((a) => a + 1);
   useEffect(() => {
     if (!enabled || !text) return;
     let cancelled = false;
@@ -43,8 +45,8 @@ export function useTranslation(
       cancelled = true;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [text, kind, enabled]);
-  return { value, error, loading };
+  }, [text, kind, enabled, attempt]);
+  return { value, error, loading, retry };
 }
 
 /** Bottom sheet for a tapped word: translation, pronunciation, sentence translation, add to list. */
@@ -55,23 +57,61 @@ export function WordSheet({ visible, word, sentence, sentenceAr, glossary, sourc
   const [showSentence, setShowSentence] = useState(false);
   const [newListName, setNewListName] = useState('');
   const [creating, setCreating] = useState(false);
+  const [customTr, setCustomTr] = useState<string | null>(null);
+  const [editingTr, setEditingTr] = useState(false);
+  const [trDraft, setTrDraft] = useState('');
+  const [forceLookup, setForceLookup] = useState(false);
 
   useEffect(() => {
     setShowSentence(false);
     setCreating(false);
-  }, [word, sentence]);
+    setCustomTr(null);
+    setEditingTr(false);
+    setTrDraft('');
+    setForceLookup(false);
+  }, [word, sentence, visible]);
 
   const wordTr = useTranslation(word, 'word', visible, { glossary });
   const sentenceTr = useTranslation(sentence, 'sentence', visible && showSentence, { ready: sentenceAr });
 
-  const alreadyIn = words.find((w) => w.listId === listId && normalizeWord(w.word) === normalizeWord(word));
+  const normWord = normalizeWord(word);
+  const savedMatches = words.filter((w) => normalizeWord(w.word) === normWord);
+  const alreadyIn = savedMatches.find((w) => w.listId === listId);
+  const otherListNames = savedMatches
+    .filter((w) => w.listId !== listId)
+    .map((m) => lists.find((l) => l.id === m.listId)?.name)
+    .filter((name): name is string => !!name);
+
+  const effectiveTr = customTr ?? (forceLookup ? wordTr.value : alreadyIn?.translation ?? wordTr.value);
+
+  const onStartEditTr = () => {
+    setTrDraft(effectiveTr ?? '');
+    setEditingTr(true);
+  };
+
+  const onSaveTr = () => {
+    const clean = trDraft.trim();
+    if (!clean) return;
+    setCustomTr(clean);
+    setEditingTr(false);
+    if (alreadyIn) {
+      updateWordTranslation(alreadyIn.id, clean);
+    }
+  };
+
+  const onRetryTr = () => {
+    setCustomTr(null);
+    setEditingTr(false);
+    setForceLookup(true);
+    wordTr.retry();
+  };
 
   const onAdd = () => {
-    if (!wordTr.value) return;
+    if (!effectiveTr) return;
     addWord({
       listId,
-      word: normalizeWord(word),
-      translation: wordTr.value,
+      word: normWord,
+      translation: effectiveTr,
       sentence,
       sentenceAr: sentenceAr ?? sentenceTr.value ?? undefined,
       sourceId,
@@ -102,9 +142,35 @@ export function WordSheet({ visible, word, sentence, sentenceAr, glossary, sourc
             </Row>
 
             <View style={[styles.box, styles.wordBox]}>
-              {wordTr.loading ? <ActivityIndicator color={Palette.yellow} /> : null}
-              {wordTr.value ? <AText style={styles.translation}>{wordTr.value}</AText> : null}
-              {wordTr.error ? <AText style={styles.error}>{wordTr.error}</AText> : null}
+              {editingTr ? (
+                <>
+                  <TextInput
+                    value={trDraft}
+                    onChangeText={setTrDraft}
+                    placeholder="اكتب الترجمة بالعربي"
+                    placeholderTextColor={Colors.muted}
+                    style={styles.input}
+                    onSubmitEditing={onSaveTr}
+                    autoFocus
+                  />
+                  <Row>
+                    <Button small variant="primary" icon="check" title="حفظ" onPress={onSaveTr} disabled={!trDraft.trim()} />
+                    <Button small variant="ghost" title="إلغاء" onPress={() => setEditingTr(false)} />
+                  </Row>
+                </>
+              ) : (
+                <>
+                  {wordTr.loading && !effectiveTr ? <ActivityIndicator color={Palette.yellow} /> : null}
+                  {effectiveTr ? <AText style={styles.translation}>{effectiveTr}</AText> : null}
+                  {wordTr.error && !effectiveTr ? <AText style={styles.error}>{wordTr.error}</AText> : null}
+                  {!wordTr.loading || effectiveTr ? (
+                    <Row>
+                      <Button small variant="ghost" icon="pencil-line" title="تعديل" onPress={onStartEditTr} />
+                      <Button small variant="ghost" icon="rotate-ccw" title="إعادة ترجمة" onPress={onRetryTr} />
+                    </Row>
+                  ) : null}
+                </>
+              )}
             </View>
 
             <View style={styles.box}>
@@ -127,14 +193,17 @@ export function WordSheet({ visible, word, sentence, sentenceAr, glossary, sourc
               ))}
               <Chip icon="plus" label="قائمة جديدة" onPress={() => setCreating((c) => !c)} />
             </Row>
+            {otherListNames.length > 0 ? (
+              <AText style={styles.otherListsNote}>محفوظة مسبقًا في: {otherListNames.join('، ')}</AText>
+            ) : null}
             {creating ? (
               <Row>
                 <TextInput
                   value={newListName}
                   onChangeText={setNewListName}
                   placeholder="اسم القائمة"
-                 placeholderTextColor={Colors.muted}
-                 style={styles.input}
+                  placeholderTextColor={Colors.muted}
+                  style={styles.input}
                   onSubmitEditing={onCreateList}
                   autoFocus
                 />
@@ -146,7 +215,7 @@ export function WordSheet({ visible, word, sentence, sentenceAr, glossary, sourc
               icon={alreadyIn ? 'check' : 'plus'}
               title={alreadyIn ? 'محفوظة في هذي القائمة' : 'أضف لقائمتي'}
               onPress={onAdd}
-              disabled={!!alreadyIn || !wordTr.value}
+              disabled={!!alreadyIn || !effectiveTr}
               variant={alreadyIn ? 'secondary' : 'primary'}
             />
           </View>
@@ -196,6 +265,7 @@ const styles = StyleSheet.create({
   sentence: { fontSize: 16, lineHeight: 26 },
   error: { color: Colors.danger },
   label: { color: Colors.muted, fontSize: 14 },
+  otherListsNote: { color: Palette.lavender, fontSize: 13, lineHeight: 20 },
   input: {
     flex: 1,
     minWidth: 160,
