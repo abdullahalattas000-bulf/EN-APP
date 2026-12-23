@@ -3,10 +3,10 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { StyleSheet } from 'react-native';
 
 import { InteractiveText, type WordSelection } from '@/components/interactive-text';
-import { AText, Button, Card, EText, LevelBadge, Row, Screen, NotFound, AudioWarning } from '@/components/ui';
+import { AText, Button, Card, EText, Row, Screen, TitleRow, NotFound, AudioWarning } from '@/components/ui';
 import { WordSheet } from '@/components/word-sheet';
 import { READING_TEXTS } from '@/content/reading-texts';
-import { Colors, Palette } from '@/constants/theme';
+import { Colors } from '@/constants/theme';
 import { deleteMyText, useAppState } from '@/lib/store';
 import { normalizeWord } from '@/lib/text';
 import { translate, TranslationError } from '@/lib/translate';
@@ -50,7 +50,7 @@ export default function Reader() {
   );
 
   if (!text) {
-    return <NotFound message="ما لقينا هذا النص." listHref="/reading" listTitle="📖 كل نصوص القراءة" />;
+    return <NotFound message="ما لقينا هذا النص." listHref="/reading" listTitle="كل نصوص القراءة" />;
   }
 
   const toggleFull = async () => {
@@ -85,19 +85,17 @@ export default function Reader() {
     <>
       <Stack.Screen options={{ title: text.titleAr }} />
       <Screen>
-        <Row style={{ justifyContent: 'space-between' }}>
-          <EText style={styles.title}>{text.title}</EText>
-          <LevelBadge level={text.level} />
-        </Row>
+        <TitleRow title={text.title} level={text.level} />
         <AText style={styles.hint}>اضغط على أي كلمة عشان تشوف ترجمتها وتترجم جملتها وتضيفها لقائمتك.</AText>
         <Row>
-          <Button small variant={fullTr ? 'light' : 'secondary'} title={fullTr ? 'إخفاء الترجمة' : 'ترجمة النص كامل'} onPress={toggleFull} loading={fullLoading} />
-          <Button small variant="secondary" title={player.playing ? '⏸ إيقاف' : player.index > 0 ? '🔊 كمّل' : '🔊 اسمع النص'} onPress={player.toggle} />
+          <Button small variant={fullTr ? 'light' : 'secondary'} icon="languages" title={fullTr ? 'إخفاء الترجمة' : 'ترجمة النص'} onPress={toggleFull} loading={fullLoading} />
+          <Button small variant="secondary" icon={player.playing ? 'pause' : 'volume-2'} title={player.playing ? 'إيقاف' : player.index > 0 ? 'كمّل' : 'اسمع النص'} onPress={player.toggle} />
           {text.audioUrl ? (
             <Button
               small
               variant={origPlaying ? 'light' : 'secondary'}
-              title={origPlaying ? '⏸ الصوت الأصلي' : '🎧 الصوت الأصلي'}
+              icon={origPlaying ? 'pause' : 'headphones'}
+              title="الصوت الأصلي"
               onPress={() => {
                 player.stop();
                 toggleRemoteAudio(text.audioUrl!, setOrigPlaying);
@@ -122,6 +120,7 @@ export default function Reader() {
         {isMine ? (
           <Button
             variant="danger"
+            icon="trash-2"
             title="حذف النص"
             onPress={() => {
               deleteMyText(text.id);
@@ -146,6 +145,5 @@ export default function Reader() {
 }
 
 const styles = StyleSheet.create({
-  title: { fontSize: 28, lineHeight: 36, fontWeight: '800', color: Palette.white },
   hint: { color: Colors.muted, fontSize: 14 },
 });

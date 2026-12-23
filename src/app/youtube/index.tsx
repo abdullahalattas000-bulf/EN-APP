@@ -10,7 +10,7 @@ import {
   Row,
   Screen,
 } from '@/components/ui';
-import { Colors, Palette, Radius, Spacing } from '@/constants/theme';
+import { Colors, Radius, Spacing } from '@/constants/theme';
 import { useAppState } from '@/lib/store';
 
 export default function YouTubeList() {
@@ -21,7 +21,8 @@ export default function YouTubeList() {
         <Heading sub="أي فيديو إنقليزي يصير درس">يوتيوب</Heading>
         <Button
           small
-          title="+ أضف فيديو"
+          icon="plus"
+          title="أضف فيديو"
           onPress={() => router.push('/youtube/add')}
         />
       </Row>
@@ -73,14 +74,9 @@ export default function YouTubeList() {
 }
 
 const styles = StyleSheet.create({
-  empty: {
-    backgroundColor: Palette.coral,
-    borderRadius: Radius.lg,
-    padding: Spacing.xl,
-    gap: Spacing.sm,
-  },
-  emptyTitle: { color: Palette.ink, fontSize: 20, fontWeight: '800' },
-  emptyText: { color: Palette.ink, fontSize: 15 },
+  empty: { backgroundColor: Colors.card, borderRadius: Radius.lg, padding: Spacing.xl, gap: Spacing.sm },
+  emptyTitle: { fontSize: 18, lineHeight: 28, fontWeight: '600' },
+  emptyText: { color: Colors.body, fontSize: 15 },
   item: {
     backgroundColor: Colors.card,
     borderRadius: Radius.lg,

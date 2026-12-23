@@ -59,7 +59,7 @@ export default function VideoStudy() {
   );
 
   if (!video) {
-    return <NotFound message="ما لقينا الفيديو." listHref="/youtube" listTitle="▶️ كل الفيديوهات" />;
+    return <NotFound message="ما لقينا الفيديو." listHref="/youtube" listTitle="كل الفيديوهات" />;
   }
 
   const go = (i: number) => {
@@ -111,25 +111,29 @@ export default function VideoStudy() {
               <Button
                 small
                 variant="secondary"
-                title="⏮︎ السابق"
+                icon="skip-forward"
+                title="السابق"
                 onPress={() => go(current - 1)}
               />
               <Button
                 small
                 variant="secondary"
-                title="↺ أعد"
+                icon="rotate-ccw"
+                title="أعد"
                 onPress={() => go(Math.max(current, 0))}
               />
               <Button
                 small
                 variant="secondary"
-                title="التالي ⏭︎"
+                icon="skip-back"
+                title="التالي"
                 onPress={() => go(current + 1)}
               />
             </Row>
             <Row style={styles.controls}>
               <Chip
-                label="🔁 كرر الجملة"
+                icon="repeat"
+                label="كرر الجملة"
                 selected={loop}
                 onPress={() => setLoop((l) => !l)}
                 selectedColor={Palette.lime}
@@ -154,8 +158,8 @@ export default function VideoStudy() {
             </Row>
 
             <Pressable onPress={() => setShowList((s) => !s)}>
-              <AText style={styles.section}>
-                {showList ? '▾' : '▸'} النص كامل ({cues.length} سطر)
+              <AText style={[styles.section, { color: Palette.lavender }]}>
+                {showList ? 'أخفِ' : 'اعرض'} النص كامل ({cues.length} سطر)
               </AText>
             </Pressable>
             {showList ? (
@@ -231,7 +235,7 @@ const styles = StyleSheet.create({
   },
   ar: { color: Palette.yellow, fontSize: 16 },
   controls: { gap: Spacing.sm, flexWrap: 'wrap', justifyContent: 'center' },
-  section: { fontSize: 17, fontWeight: '800' },
+  section: { fontSize: 17, fontWeight: '600' },
   cue: {
     flexDirection: 'row',
     gap: Spacing.md,
@@ -240,7 +244,7 @@ const styles = StyleSheet.create({
   },
   cueActive: { backgroundColor: Palette.lime },
   time: {
-    color: Palette.purple,
+    color: Palette.lavender,
     fontWeight: '700',
     fontSize: 13,
     width: 44,

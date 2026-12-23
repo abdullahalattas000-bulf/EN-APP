@@ -47,7 +47,7 @@ export const InteractiveText = memo(function InteractiveText({
     <View style={{ gap: Spacing.lg }}>
       {paragraphs.map((sentences, p) => (
         <View key={p} style={{ gap: Spacing.xs }}>
-          <FontText script="en" style={paragraphStyle}>
+          <FontText style={paragraphStyle}>
             {sentences.map((s, si) => {
               const inSelectedSentence = selection?.paragraph === p && selection.sentence === si;
               const isSpoken = spoken?.paragraph === p && spoken.sentence === si;
@@ -55,18 +55,18 @@ export const InteractiveText = memo(function InteractiveText({
               let spokenToken = isSpoken ? tokenAtChar(tokens, spoken!.charIndex) : -1;
               if (spokenToken >= 0 && tokens[spokenToken].kind === 'space') spokenToken++;
               return (
-                <FontText script="en"
+                <FontText
                   key={si}
                   style={inSelectedSentence ? styles.selectedSentence : isSpoken ? styles.spokenSentence : undefined}>
                   {tokens.map((t, ti) => {
-                    if (t.kind === 'space') return <FontText script="en" key={ti}>{t.text}</FontText>;
+                    if (t.kind === 'space') return <FontText key={ti}>{t.text}</FontText>;
                     const isSelected = inSelectedSentence && selection?.token === ti;
                     const isSaved = savedWords.has(normalizeWord(t.word));
                     const isSpokenWord = ti === spokenToken;
                     return (
-                      <FontText script="en" key={ti}>
+                      <FontText key={ti}>
                         {t.before}
-                        <FontText script="en"
+                        <FontText
                           suppressHighlighting
                           onPress={() => onWordPress({ word: t.word, paragraph: p, sentence: si, token: ti })}
                           style={[
@@ -104,13 +104,13 @@ const styles = StyleSheet.create({
   },
   word: { borderRadius: 4 },
   saved: { backgroundColor: Palette.yellow, color: Palette.ink },
-  selectedSentence: { backgroundColor: '#2A2542' },
-  spokenSentence: { backgroundColor: '#1F2A1A' },
+  selectedSentence: { backgroundColor: Colors.primarySoft },
+  spokenSentence: { backgroundColor: Colors.successSoft },
   spokenWord: { backgroundColor: Palette.lime, color: Palette.ink },
   hiddenWord: { backgroundColor: Palette.surface2, color: Palette.surface2 },
   selectedWord: { backgroundColor: Palette.purple, color: Palette.white, fontWeight: '700' },
   translation: {
-    color: Colors.muted,
+    color: Colors.body,
     fontSize: 16,
     lineHeight: 28,
     backgroundColor: Palette.surface2,

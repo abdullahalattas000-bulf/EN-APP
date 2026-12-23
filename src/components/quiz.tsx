@@ -38,7 +38,7 @@ export function Quiz({
   return (
     <Card>
       <AText style={styles.title}>
-        {title} {answered === questions.length ? `· ${correct} من ${questions.length}` : ''}
+        {title} {answered === questions.length ? `(${correct} من ${questions.length})` : ''}
       </AText>
       {questions.map((q, i) => (
         <View key={i} style={{ gap: Spacing.sm }}>
@@ -76,11 +76,11 @@ export function Quiz({
 }
 
 const styles = StyleSheet.create({
-  title: { fontSize: 18, fontWeight: '800' },
+  title: { fontSize: 18, fontWeight: '600' },
   prompt: { fontSize: 17, fontWeight: '700', marginTop: Spacing.sm },
   option: {
     backgroundColor: Palette.surface2,
-    borderRadius: Radius.pill,
+    borderRadius: Radius.md,
     paddingVertical: Spacing.sm + 2,
     paddingHorizontal: Spacing.lg,
   },

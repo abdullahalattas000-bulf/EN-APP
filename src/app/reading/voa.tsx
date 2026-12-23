@@ -53,8 +53,9 @@ export default function ImportVoa() {
         </AText>
         <Button
           small
-          variant="dark"
-          title="افتح موقع VOA ↗"
+          variant="secondary"
+          icon="external-link"
+          title="افتح موقع VOA"
           onPress={() => WebBrowser.openBrowserAsync(VOA_HOME)}
         />
       </View>
@@ -63,7 +64,8 @@ export default function ImportVoa() {
         onChangeText={setUrl}
         placeholder="https://learningenglish.voanews.com/a/..."
         autoCapitalize="none"
-        style={styles.input}
+       placeholderTextColor={Colors.muted}
+       style={styles.input}
       />
       {url && !isVoaUrl(url) ? (
         <AText style={styles.error}>الرابط لازم يكون من voanews.com</AText>
@@ -71,7 +73,7 @@ export default function ImportVoa() {
       {error ? (
         <View style={{ gap: Spacing.sm }}>
           <AText style={styles.error}>{error}</AText>
-          <Button small variant="secondary" title="📋 روح لـ «الصق نصك»" onPress={() => router.push('/reading/paste')} style={{ alignSelf: 'flex-end' }} />
+          <Button small variant="secondary" icon="clipboard-paste" title="روح لـ «الصق نصك»" onPress={() => router.push('/reading/paste')} style={{ alignSelf: 'flex-end' }} />
         </View>
       ) : null}
       <Button
@@ -86,13 +88,13 @@ export default function ImportVoa() {
 
 const styles = StyleSheet.create({
   hero: {
-    backgroundColor: Palette.purple,
+    backgroundColor: Colors.card,
     borderRadius: Radius.lg,
     padding: Spacing.xl,
     gap: Spacing.sm,
   },
-  heroTitle: { color: Palette.white, fontSize: 20, fontWeight: '800' },
-  heroText: { color: '#E4DBFF', fontSize: 15 },
+  heroTitle: { fontSize: 20, fontWeight: '600' },
+  heroText: { color: Colors.body, fontSize: 15 },
   input: {
     backgroundColor: Colors.card,
     color: Colors.text,

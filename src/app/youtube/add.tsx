@@ -40,7 +40,8 @@ export default function AddVideo() {
         onChangeText={setUrl}
         placeholder="https://www.youtube.com/watch?v=..."
         autoCapitalize="none"
-        style={[styles.input, styles.ltr]}
+       placeholderTextColor={Colors.muted}
+       style={[styles.input, styles.ltr]}
       />
       {url && !videoId ? (
         <AText style={styles.error}>الرابط مو رابط يوتيوب صحيح.</AText>
@@ -51,7 +52,8 @@ export default function AddVideo() {
         value={title}
         onChangeText={setTitle}
         placeholder="Video title"
-        style={[styles.input, styles.ltr]}
+       placeholderTextColor={Colors.muted}
+       style={[styles.input, styles.ltr]}
       />
 
       <AText style={styles.label}>النص (Transcript)</AText>
@@ -63,7 +65,8 @@ export default function AddVideo() {
         value={transcript}
         onChangeText={setTranscript}
         placeholder={'0:00\nHello everyone\n0:03\nWelcome back...'}
-        style={[styles.input, styles.ltr, { minHeight: 180 }]}
+       placeholderTextColor={Colors.muted}
+       style={[styles.input, styles.ltr, { minHeight: 180 }]}
         multiline
         textAlignVertical="top"
       />
@@ -75,7 +78,7 @@ export default function AddVideo() {
           ]}
         >
           {cues.length
-            ? `✓ لقينا ${cues.length} سطر بتوقيتها`
+            ? `لقينا ${cues.length} سطر بتوقيتها`
             : 'ما قدرنا نقرأ التوقيت. تأكد إنك نسخت الأرقام مع النص.'}
         </AText>
       ) : null}

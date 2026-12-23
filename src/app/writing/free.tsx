@@ -1,12 +1,13 @@
 import { router } from 'expo-router';
 import { useMemo, useRef, useState } from 'react';
-import { ScrollView, StyleSheet, TextInput, View, type ScrollViewInstance } from 'react-native';
+import { StyleSheet, TextInput, View, type ScrollViewInstance } from 'react-native';
 
-import { AText, Button, Card, Chip, EText, LevelBadge, Row, Screen, FontText } from '@/components/ui';
+import { LevelFilter } from '@/components/level-filter';
+import { AText, Button, Card, EText, LevelBadge, IconButton, Row, Screen, FontText } from '@/components/ui';
 import { WRITING_PROMPTS, type WritingPrompt } from '@/content/writing-prompts';
 import { Colors, Palette, Radius, Spacing } from '@/constants/theme';
 import { AIError, hasApiKey, reviewWriting, type IssueType, type WritingReview } from '@/lib/ai';
-import { LEVELS, type Level } from '@/lib/placement';
+import { type Level } from '@/lib/placement';
 import { speak } from '@/lib/speech';
 import { saveWriting, useAppState } from '@/lib/store';
 
@@ -55,16 +56,12 @@ export default function FreeWriting() {
     return (
       <Screen>
         <AText style={styles.h2}>اختر موضوع</AText>
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chips}>
-          {LEVELS.map((l) => (
-            <Chip key={l} label={l === userLevel ? `${l} ★` : l} selected={l === level} onPress={() => setLevel(l)} />
-          ))}
-        </ScrollView>
+        <LevelFilter value={level} onChange={setLevel} mine={userLevel} withAll={false} />
         {prompts.length === 0 ? (
           <AText style={styles.muted}>ما فيه مواضيع لهذا المستوى بعد. اكتب موضوع من عندك تحت.</AText>
         ) : null}
         {prompts.map((p) => (
-          <Card key={p.id} color={Palette.surface2}>
+          <Card key={p.id}>
             <Row style={{ justifyContent: 'space-between' }}>
               <AText style={styles.topicAr}>{p.topicAr}</AText>
               <LevelBadge level={p.level} />
@@ -73,7 +70,7 @@ export default function FreeWriting() {
             <AText style={styles.muted}>
               {p.words[0]}–{p.words[1]} كلمة
             </AText>
-            <Button small title="اكتب عن هذا ←" onPress={() => setPrompt(p)} style={{ alignSelf: 'flex-end' }} />
+            <Button small variant="secondary" icon="pencil-line" title="اكتب عن هذا" onPress={() => setPrompt(p)} style={{ alignSelf: 'flex-end' }} />
           </Card>
         ))}
         <AText style={styles.h2}>أو موضوع من عندك</AText>
@@ -95,15 +92,15 @@ export default function FreeWriting() {
 
   return (
     <Screen key="editor" scrollRef={scrollRef}>
-      <Card color={Palette.coral}>
-        <AText style={[styles.topicAr, { color: Palette.ink }]}>{prompt?.topicAr ?? 'موضوعك'}</AText>
-        <EText style={[styles.topicEn, { color: Palette.ink }]}>{topic}</EText>
+      <Card>
+        <AText style={styles.topicAr}>{prompt?.topicAr ?? 'موضوعك'}</AText>
+        <EText style={styles.topicEn}>{topic}</EText>
         {prompt ? (
           <>
-            <AText style={{ color: Palette.ink, fontSize: 13 }}>كلمات تساعدك (اختياري، اضغط تسمعها):</AText>
+            <AText style={styles.muted}>كلمات تساعدك (اختياري، اضغط تسمعها):</AText>
             <Row>
               {prompt.helpers.map((h) => (
-                <Button key={h.word} small variant="dark" title={`${h.word} · ${h.ar}`} onPress={() => speak(h.word)} />
+                <Button key={h.word} small variant="secondary" title={`${h.word}: ${h.ar}`} onPress={() => speak(h.word)} />
               ))}
             </Row>
           </>
@@ -125,7 +122,7 @@ export default function FreeWriting() {
       <Row style={{ justifyContent: 'space-between' }}>
         <AText style={styles.muted}>
           {n} كلمة
-          {prompt ? ` · المطلوب ${prompt.words[0]}–${prompt.words[1]}` : ''}
+          {prompt ? `، المطلوب ${prompt.words[0]}–${prompt.words[1]}` : ''}
         </AText>
         <Button
           small
@@ -142,9 +139,9 @@ export default function FreeWriting() {
       </Row>
 
       {hasApiKey() ? (
-        <Button title="✨ صحّح لي" onPress={submit} loading={loading} disabled={n < 5} />
+        <Button icon="sparkles" title="صحّح لي" onPress={submit} loading={loading} disabled={n < 5} />
       ) : (
-        <Button variant="secondary" title="⚙️ أضف مفتاح Claude عشان يصحح" onPress={() => router.push('/settings')} />
+        <Button variant="secondary" icon="key-round" title="أضف مفتاح Claude عشان يصحح" onPress={() => router.push('/settings')} />
       )}
       {error ? <AText style={{ color: Palette.coral }}>{error}</AText> : null}
 
@@ -175,16 +172,16 @@ function ReviewView({ text, review }: { text: string; review: WritingReview }) {
     <>
       <Card color={Palette.purple} style={{ alignItems: 'center' }}>
         <EText style={styles.score}>{review.score}</EText>
-        <AText style={{ color: '#E4DBFF' }}>من 100 · كتابتك تبين مستوى {review.level_estimate}</AText>
+        <AText style={{ color: Colors.onPrimarySoft }}>من 100، وكتابتك تبين مستوى {review.level_estimate}</AText>
         <AText style={{ color: Palette.white, textAlign: 'center' }}>{review.overall_ar}</AText>
       </Card>
 
       <Card>
         <AText style={styles.h2}>نصك مع الأخطاء</AText>
-        <FontText script="en" style={styles.marked}>
+        <FontText style={styles.marked}>
           {parts.map((p, i) =>
             p.issue >= 0 ? (
-              <FontText script="en"
+              <FontText
                 key={i}
                 style={{
                   backgroundColor: ISSUE[review.issues[p.issue].type].color,
@@ -193,7 +190,7 @@ function ReviewView({ text, review }: { text: string; review: WritingReview }) {
                 {p.text}
               </FontText>
             ) : (
-              <FontText script="en" key={i}>{p.text}</FontText>
+              <FontText key={i}>{p.text}</FontText>
             ),
           )}
         </FontText>
@@ -210,16 +207,16 @@ function ReviewView({ text, review }: { text: string; review: WritingReview }) {
                 </View>
               </Row>
               <EText style={styles.issueLine}>
-                <FontText script="en" style={styles.strike}>{iss.original}</FontText>
+                <FontText style={styles.strike}>{iss.original}</FontText>
                 {'  →  '}
-                <FontText script="en" style={styles.fixed}>{iss.correction}</FontText>
+                <FontText style={styles.fixed}>{iss.correction}</FontText>
               </EText>
               <AText style={styles.explain}>{iss.explanation_ar}</AText>
             </View>
           ))}
         </Card>
       ) : (
-        <AText style={{ color: Palette.lime }}>ما فيه أخطاء واضحة. ممتاز! 🎉</AText>
+        <AText style={{ color: Palette.lime }}>ما فيه أخطاء واضحة. ممتاز!</AText>
       )}
 
       {review.missing_ar.length ? (
@@ -236,7 +233,7 @@ function ReviewView({ text, review }: { text: string; review: WritingReview }) {
       <Card color={Palette.lime}>
         <Row style={{ justifyContent: 'space-between' }}>
           <AText style={[styles.h2, { color: Palette.ink }]}>أفضل لو كتبتها كذا</AText>
-          <Button small variant="dark" title="🔊" onPress={() => speak(review.better_version, { rate: 0.9 })} />
+          <IconButton variant="dark" icon="volume-2" label="اسمع" onPress={() => speak(review.better_version, { rate: 0.9 })} />
         </Row>
         <EText style={{ color: Palette.ink, fontSize: 16, lineHeight: 26 }}>{review.better_version}</EText>
       </Card>
@@ -285,7 +282,7 @@ function highlight(text: string, snippets: string[]): { text: string; issue: num
 }
 
 const styles = StyleSheet.create({
-  h2: { fontSize: 18, fontWeight: '800' },
+  h2: { fontSize: 18, fontWeight: '600' },
   muted: { color: Colors.muted, fontSize: 14 },
   chips: {
     flexDirection: 'row-reverse',
@@ -293,7 +290,7 @@ const styles = StyleSheet.create({
     paddingVertical: 2,
     flexGrow: 1,
   },
-  topicAr: { fontSize: 18, fontWeight: '800', flex: 1 },
+  topicAr: { fontSize: 18, fontWeight: '600', flex: 1 },
   topicEn: { fontSize: 15, opacity: 0.85 },
   input: {
     backgroundColor: Palette.surface,
@@ -310,7 +307,7 @@ const styles = StyleSheet.create({
   score: {
     fontSize: 56,
     lineHeight: 64,
-    fontWeight: '900',
+    fontWeight: '700',
     color: Palette.white,
     textAlign: 'center',
   },
@@ -328,7 +325,7 @@ const styles = StyleSheet.create({
     gap: 4,
   },
   tag: { borderRadius: Radius.pill, paddingHorizontal: 10, paddingVertical: 1 },
-  tagText: { fontSize: 12, fontWeight: '800', color: Palette.ink },
+  tagText: { fontSize: 12, fontWeight: '600', color: Palette.ink },
   issueLine: { fontSize: 16 },
   strike: { color: Palette.coral, textDecorationLine: 'line-through' },
   fixed: { color: Palette.lime, fontWeight: '700' },

@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react';
 import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 
-import { AText, Button, EText, Row, withFont } from '@/components/ui';
+import { AText, Button, CardTitle, EText, IconButton, Row, withFont } from '@/components/ui';
 import { Colors, Palette, Radius, Spacing } from '@/constants/theme';
 import type { VocabWord } from '@/content/vocab';
 import { AIError, checkSentence, hasApiKey, type SentenceCheck } from '@/lib/ai';
@@ -48,7 +48,7 @@ export function Highlighted({ text, word, style }: { text: string; word: string;
   const re = new RegExp(`(\\b${escapeRegExp(stem)}[a-z]*\\b)`, 'gi');
   const parts = text.split(re);
   return (
-    <Text style={withFont([stylesX.en, style], 'en')}>
+    <Text style={withFont([stylesX.en, style])}>
       {parts.map((p, i) =>
         i % 2 === 1 ? (
           <Text key={i} style={stylesX.hl}>
@@ -80,7 +80,7 @@ export function ExampleSentence({ text, word, index }: { text: string; word: str
     <View style={stylesX.example}>
       <Row style={{ justifyContent: 'space-between' }}>
         <Row>
-          <Button small variant="secondary" title="🔊" onPress={() => speak(text)} />
+          <IconButton variant="secondary" icon="volume-2" label="اسمع" onPress={() => speak(text)} />
           {!ar ? <Button small variant="ghost" title="ترجم" loading={busy} onPress={onTranslate} /> : null}
         </Row>
         <AText style={stylesX.exNum}>جملة {index + 1}</AText>
@@ -99,7 +99,7 @@ export function MySentences({ w, meaning }: { w: VocabWord; meaning: string }) {
 
   return (
     <View style={{ gap: Spacing.sm }}>
-      <AText style={stylesX.h3}>✍️ جملك أنت</AText>
+      <CardTitle icon="pencil-line" color={Palette.lime}>جملك أنت</CardTitle>
       <AText style={stylesX.muted}>اكتب «{w.word}» في جملة من عندك. كل ما كتبت جمل أكثر، ثبتت الكلمة أكثر.</AText>
       {mine.map((s) => (
         <MySentence key={s} id={w.id} word={w.word} meaning={meaning} sentence={s} />
@@ -149,7 +149,7 @@ function MySentence({ id, word, meaning, sentence }: { id: string; word: string;
       <Highlighted text={sentence} word={word} />
       {check ? (
         <View style={{ gap: 2 }}>
-          <AText style={{ color: ok ? Palette.lime : Palette.coral, fontWeight: '700' }}>{ok ? 'صح ✓' : 'فيها تعديل:'}</AText>
+          <AText style={{ color: ok ? Palette.lime : Palette.coral, fontWeight: '700' }}>{ok ? 'صح' : 'فيها تعديل:'}</AText>
           {!ok ? <EText style={{ color: Palette.lime }}>{check.corrected}</EText> : null}
           <AText style={stylesX.muted}>{check.explanation_ar}</AText>
         </View>
@@ -180,16 +180,16 @@ export const STATUS_LABEL: Record<WordStatus, string> = {
   new: 'جديدة',
   learning: 'تتعلمها',
   hard: 'صعبة',
-  mastered: 'حفظتها ✓',
+  mastered: 'حفظتها',
 };
 
 export const stylesX = StyleSheet.create({
   en: { color: Colors.text, fontSize: 17, lineHeight: 28, textAlign: 'left', writingDirection: 'ltr' },
-  hl: { color: Palette.yellow, fontWeight: '800' },
+  hl: { color: Palette.yellow, fontWeight: '600' },
   example: { backgroundColor: Palette.surface2, borderRadius: Radius.md, padding: Spacing.md, gap: Spacing.xs },
   exNum: { color: Colors.muted, fontSize: 13 },
-  exAr: { color: '#D6D6DE', fontSize: 15 },
-  h3: { fontSize: 18, fontWeight: '800' },
+  exAr: { color: Colors.body, fontSize: 15 },
+  h3: { fontSize: 18, fontWeight: '600' },
   muted: { color: Colors.muted, fontSize: 14, lineHeight: 22 },
   warn: { color: Palette.orange, fontSize: 13 },
   link: { color: Palette.yellow, fontSize: 14, fontWeight: '700' },

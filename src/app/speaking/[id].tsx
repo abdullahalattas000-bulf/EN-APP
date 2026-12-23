@@ -12,6 +12,7 @@ import {
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { Icon } from '@/components/icon';
 import {
   InteractiveText,
   type WordSelection,
@@ -182,7 +183,7 @@ export default function Conversation() {
               style={styles.note}
             >
               <AText style={{ color: Palette.yellow }}>
-                ⚙️ أضف مفتاح Claude من الإعدادات عشان تبدأ المحادثة.
+                أضف مفتاح Claude من الإعدادات عشان تبدأ المحادثة.
               </AText>
             </Pressable>
           ) : null}
@@ -219,7 +220,7 @@ export default function Conversation() {
                     onPress={() => playFrom(assistantIdx.indexOf(i), true)}
                     style={styles.mini}
                   >
-                    <AText style={styles.miniText}>🔊 أعد</AText>
+                    <AText style={styles.miniText}>أعد</AText>
                   </Pressable>
                   <Pressable
                     onPress={() => setShowAr((s) => ({ ...s, [i]: !s[i] }))}
@@ -238,7 +239,7 @@ export default function Conversation() {
                 </View>
                 {m.correction?.needed ? (
                   <View style={styles.correction}>
-                    <AText style={styles.corrTitle}>✍️ الأصح:</AText>
+                    <AText style={styles.corrTitle}>الأصح:</AText>
                     <EText style={styles.corrText}>
                       {m.correction.corrected}
                     </EText>
@@ -282,6 +283,8 @@ export default function Conversation() {
           <Row style={{ gap: Spacing.sm, alignItems: 'flex-end' }}>
             <Pressable
               onPress={toggleMic}
+              accessibilityRole="button"
+              accessibilityLabel={listening ? 'وقّف التسجيل' : 'تكلم'}
               disabled={!hasApiKey() || thinking}
               style={[
                 styles.mic,
@@ -289,7 +292,7 @@ export default function Conversation() {
                 (!hasApiKey() || thinking) && { opacity: 0.4 },
               ]}
             >
-              <AText style={{ fontSize: 26 }}>{listening ? '⏹' : '🎙️'}</AText>
+              <Icon name={listening ? 'square' : 'mic'} size={24} color={Palette.ink} />
             </Pressable>
             <TextInput
               value={draft}
@@ -322,7 +325,7 @@ export default function Conversation() {
               }}
             >
               <AText style={[styles.muted, { textAlign: 'center' }]}>
-                إنهاء المحادثة ✓
+                إنهاء المحادثة
               </AText>
             </Pressable>
           ) : null}
@@ -388,7 +391,7 @@ const styles = StyleSheet.create({
     padding: Spacing.md,
     gap: 2,
   },
-  corrTitle: { color: Palette.ink, fontWeight: '800', fontSize: 14 },
+  corrTitle: { color: Palette.ink, fontWeight: '600', fontSize: 14 },
   corrText: { color: Palette.ink, fontSize: 16, fontWeight: '600' },
   corrNote: { color: Palette.ink, fontSize: 13, opacity: 0.8 },
   muted: { color: Colors.muted, fontSize: 14 },

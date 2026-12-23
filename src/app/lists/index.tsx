@@ -2,10 +2,9 @@ import { router } from 'expo-router';
 import { useState } from 'react';
 import { StyleSheet, TextInput, View } from 'react-native';
 
-import { AText, Button, Card, Chip, EText, Heading, Row, Screen } from '@/components/ui';
-import { ScrollView } from 'react-native';
+import { AText, Button, Card, Chip, EText, Heading, IconButton, Row, Screen } from '@/components/ui';
 
-import { Accents, Colors, Palette, Radius, Spacing } from '@/constants/theme';
+import { Colors, Palette, Radius, Spacing } from '@/constants/theme';
 import { speak } from '@/lib/speech';
 import { createList, DEFAULT_LIST_ID, deleteList, removeWord, renameList, useAppState } from '@/lib/store';
 
@@ -29,7 +28,7 @@ export default function Lists() {
   return (
     <Screen withNav>
       <Heading sub={`${words.length} كلمة في ${lists.length} قوائم`}>قوائمي</Heading>
-      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chips}>
+      <Row>
         {lists.map((l) => (
           <Chip
             key={l.id}
@@ -41,16 +40,17 @@ export default function Lists() {
             }}
           />
         ))}
-      </ScrollView>
+      </Row>
       <Row>
         <TextInput
           value={newName}
           onChangeText={setNewName}
           placeholder="اسم قائمة جديدة"
-          style={styles.input}
+         placeholderTextColor={Colors.muted}
+         style={styles.input}
           onSubmitEditing={onCreate}
         />
-        <Button small title="+ إنشاء" onPress={onCreate} disabled={!newName.trim()} />
+        <Button small icon="plus" title="إنشاء" onPress={onCreate} disabled={!newName.trim()} />
       </Row>
 
       <Row style={{ justifyContent: 'space-between' }}>
@@ -97,7 +97,8 @@ export default function Lists() {
 
       {listWords.length > 0 ? (
         <Button
-          title={`🃏 راجع «${current.name}» كفلاش كاردز`}
+          icon="layers"
+          title={`راجع «${current.name}»`}
           onPress={() => router.push({ pathname: '/cards/review', params: { list: current.id } })}
         />
       ) : null}
@@ -106,25 +107,18 @@ export default function Lists() {
         <AText style={styles.muted}>القائمة فاضية. افتح نص قراءة واضغط على أي كلمة وأضفها هنا.</AText>
       ) : null}
 
-      {listWords.map((w, i) => {
-        const c = Accents[i % Accents.length];
-        return (
-          <Card key={w.id} color={c.bg}>
-            <Row style={{ justifyContent: 'space-between' }}>
-              <Row>
-                <EText style={[styles.word, { color: c.fg }]}>{w.word}</EText>
-                <Button small variant="dark" title="🔊" onPress={() => speak(w.word)} />
-              </Row>
-              <Button small variant="dark" title="حذف" onPress={() => removeWord(w.id)} />
-            </Row>
-            <AText style={[styles.translation, { color: c.fg }]}>{w.translation}</AText>
-            <View style={styles.sentenceBox}>
-              <EText style={styles.sentence}>{w.sentence}</EText>
-            </View>
-            {w.sourceTitle ? <AText style={[styles.source, { color: c.fg }]}>من: {w.sourceTitle}</AText> : null}
-          </Card>
-        );
-      })}
+      {listWords.map((w) => (
+        <Card key={w.id}>
+          <View style={styles.wordRow}>
+            <EText style={styles.word}>{w.word}</EText>
+            <IconButton icon="volume-2" label={`اسمع ${w.word}`} onPress={() => speak(w.word)} />
+            <IconButton icon="trash-2" label={`حذف ${w.word}`} variant="ghost" onPress={() => removeWord(w.id)} />
+          </View>
+          <AText style={styles.translation}>{w.translation}</AText>
+          <EText style={styles.sentence}>{w.sentence}</EText>
+          {w.sourceTitle ? <AText style={styles.source}>من: {w.sourceTitle}</AText> : null}
+        </Card>
+      ))}
     </Screen>
   );
 }
@@ -132,12 +126,11 @@ export default function Lists() {
 const styles = StyleSheet.create({
   h2: { fontSize: 20, fontWeight: '700' },
   muted: { color: Colors.muted, fontSize: 14 },
-  chips: { flexDirection: 'row-reverse', gap: Spacing.sm, paddingVertical: 2, flexGrow: 1 },
-  word: { fontSize: 24, fontWeight: '800' },
-  translation: { fontSize: 19, fontWeight: '700' },
-  source: { fontSize: 13, opacity: 0.75 },
-  sentenceBox: { backgroundColor: Palette.white, borderRadius: Radius.md, padding: Spacing.md },
-  sentence: { fontSize: 15, lineHeight: 24, color: Palette.ink },
+  wordRow: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm },
+  word: { flex: 1, fontSize: 24, lineHeight: 36, fontWeight: '700' },
+  translation: { fontSize: 19, lineHeight: 30, fontWeight: '600', color: Palette.yellow },
+  source: { fontSize: 13, lineHeight: 20, color: Colors.muted },
+  sentence: { fontSize: 16, lineHeight: 26, color: Colors.body },
   input: {
     flex: 1,
     minWidth: 160,
@@ -145,7 +138,7 @@ const styles = StyleSheet.create({
     color: Colors.text,
     borderWidth: 1,
     borderColor: Colors.border,
-    borderRadius: Radius.pill,
+    borderRadius: Radius.md,
     paddingHorizontal: Spacing.lg,
     paddingVertical: Spacing.sm,
     textAlign: 'right',

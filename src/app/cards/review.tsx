@@ -2,7 +2,8 @@ import { useLocalSearchParams } from 'expo-router';
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { StyleSheet, TextInput, View } from 'react-native';
 
-import { AText, Button, Card, EText, Row, Screen, FontText } from '@/components/ui';
+import { Icon } from '@/components/icon';
+import { AText, Button, Card, EText, IconButton, ProgressBar, Row, Screen, FontText } from '@/components/ui';
 import { Colors, Palette, Radius, Spacing } from '@/constants/theme';
 import { containsWord, diffLetters, diffWords, spellingCorrect, wordAccuracy, type DiffPart } from '@/lib/compare';
 import { findExamples } from '@/lib/examples';
@@ -72,7 +73,7 @@ export default function Review() {
     return (
       <Screen>
         <Card color={Palette.lime} style={{ alignItems: 'center', padding: Spacing.xxl }}>
-          <FontText script="en" style={{ fontSize: 56 }}>🎉</FontText>
+          <Icon name="party-popper" size={56} color={Palette.ink} />
           <AText style={[styles.h1, { color: Palette.ink, textAlign: 'center' }]}>خلصت المراجعة!</AText>
           <AText style={{ color: Palette.ink, textAlign: 'center' }}>
             راجعت {done} كارد{again ? `، و ${again} منها بترجع لك قريب` : ''}.
@@ -99,6 +100,7 @@ export default function Review() {
 
   return (
     <Screen>
+      <ProgressBar value={done / (done + queue.length)} color={Palette.lime} />
       <Row style={{ justifyContent: 'space-between' }}>
         <AText style={styles.muted}>باقي {queue.length}</AText>
         <AText style={styles.muted}>راجعت {done}</AText>
@@ -134,7 +136,7 @@ function CardView({
     suggested = ok ? Rating.Good : Rating.Again;
     feedback = (
       <View style={styles.feedback}>
-        <AText style={[styles.fbTitle, { color: ok ? Palette.lime : Palette.coral }]}>{ok ? 'صح ✓' : 'قريب، شوف الفرق:'}</AText>
+        <AText style={[styles.fbTitle, { color: ok ? Palette.lime : Palette.coral }]}>{ok ? 'صح' : 'قريب، شوف الفرق:'}</AText>
         {!ok ? (
           <>
             <AText style={styles.mutedSmall}>الصحيح (الأحرف اللي فاتتك بالأحمر):</AText>
@@ -152,7 +154,7 @@ function CardView({
     feedback = (
       <View style={styles.feedback}>
         <AText style={styles.fbTitle}>
-          {used ? '✓ استخدمت الكلمة' : `✗ ما استخدمت كلمة ${word.word}`} · تطابق {Math.round(acc * 100)}%
+          {used ? 'استخدمت الكلمة' : `ما استخدمت كلمة ${word.word}`}، تطابق {Math.round(acc * 100)}%
         </AText>
         <AText style={styles.mutedSmall}>الجملة الأصلية، والكلمات اللي فاتتك بالأحمر:</AText>
         <DiffLine parts={diffWords(word.sentence, typed).filter((p) => p.kind !== 'wrong')} joiner=" " />
@@ -166,7 +168,7 @@ function CardView({
     feedback = (
       <View style={styles.feedback}>
         <AText style={[styles.fbTitle, { color: used ? Palette.lime : Palette.coral }]}>
-          {used ? '✓ استخدمت الكلمة في جملتك' : `✗ جملتك ما فيها كلمة ${word.word}`}
+          {used ? 'استخدمت الكلمة في جملتك' : `جملتك ما فيها كلمة ${word.word}`}
         </AText>
         {hasApiKey() ? (
           <AICheck word={word} sentence={typed} />
@@ -183,12 +185,12 @@ function CardView({
     <>
       <Card color={exerciseColor[exercise]} style={{ padding: Spacing.xl, minHeight: 220 }}>
         <View style={styles.tag}>
-          <AText style={styles.tagText}>{EXERCISE_TITLE[exercise]}</AText>
+          <AText style={[styles.tagText, { color: exerciseFg[exercise] }]}>{EXERCISE_TITLE[exercise]}</AText>
         </View>
 
         {exercise === 'learn' || exercise === 'recall' || exercise === 'own' ? (
           <Row style={{ justifyContent: 'space-between', marginTop: Spacing.md }}>
-            <Button small variant="dark" title="🔊" onPress={() => speak(word.word)} />
+            <IconButton variant="dark" icon="volume-2" label="اسمع" onPress={() => speak(word.word)} />
             <EText style={[styles.word, { color: exerciseFg[exercise] }]}>{word.word}</EText>
           </Row>
         ) : null}
@@ -196,7 +198,7 @@ function CardView({
         {exercise === 'spell' ? (
           <>
             <AText style={[styles.prompt, { color: exerciseFg[exercise] }]}>{word.translation}</AText>
-            <Button small variant="dark" title="🔊 اسمع الكلمة" onPress={() => speak(word.word, { rate: 0.8 })} style={{ alignSelf: 'flex-end' }} />
+            <Button small variant="dark" icon="volume-2" title="اسمع الكلمة" onPress={() => speak(word.word, { rate: 0.8 })} style={{ alignSelf: 'flex-end' }} />
           </>
         ) : null}
 
@@ -241,7 +243,7 @@ function CardView({
           {feedback}
           <Card>
             <Row style={{ justifyContent: 'space-between' }}>
-              <Button small variant="secondary" title="🔊" onPress={() => speak(word.word)} />
+              <IconButton variant="secondary" icon="volume-2" label="اسمع" onPress={() => speak(word.word)} />
               <EText style={styles.backWord}>{word.word}</EText>
             </Row>
             <AText style={styles.backTr}>{word.translation}</AText>
@@ -277,8 +279,8 @@ function AICheck({ word, sentence }: { word: SavedWord; sentence: string }) {
   const good = res.correct && res.uses_word_correctly;
   return (
     <View style={{ gap: 4 }}>
-      <AText style={{ color: good ? Palette.lime : Palette.yellow, fontWeight: '800' }}>
-        {good ? '✓ جملتك صحيحة' : '✎ تصحيح:'}
+      <AText style={{ color: good ? Palette.lime : Palette.yellow, fontWeight: '600' }}>
+        {good ? 'جملتك صحيحة' : 'تصحيح:'}
       </AText>
       {!good ? <EText style={{ color: Palette.lime }}>{res.corrected}</EText> : null}
       <AText style={styles.mutedSmall}>{res.explanation_ar}</AText>
@@ -291,7 +293,7 @@ function SentenceBox({ en, ar, label }: { en: string; ar?: string; label: string
     <View style={styles.sentenceBox}>
       <AText style={styles.mutedSmall}>{label}</AText>
       <Row style={{ justifyContent: 'space-between', flexWrap: 'nowrap', alignItems: 'flex-start' }}>
-        <Button small variant="secondary" title="🔊" onPress={() => speak(en, { rate: 0.85 })} />
+        <IconButton variant="secondary" icon="volume-2" label="اسمع" onPress={() => speak(en, { rate: 0.85 })} />
         <EText style={styles.sentence}>{en}</EText>
       </Row>
       {ar ? <AText style={styles.sentenceAr}>{ar}</AText> : null}
@@ -301,9 +303,9 @@ function SentenceBox({ en, ar, label }: { en: string; ar?: string; label: string
 
 function DiffLine({ parts, joiner }: { parts: DiffPart[]; joiner: string }) {
   return (
-    <FontText script="en" style={styles.diffLine}>
+    <FontText style={styles.diffLine}>
       {parts.map((p, i) => (
-        <FontText script="en" key={i} style={p.kind === 'ok' ? styles.diffOk : p.kind === 'missing' ? styles.diffMissing : styles.diffWrong}>
+        <FontText key={i} style={p.kind === 'ok' ? styles.diffOk : p.kind === 'missing' ? styles.diffMissing : styles.diffWrong}>
           {p.text}
           {joiner && i < parts.length - 1 ? joiner : ''}
         </FontText>
@@ -316,7 +318,7 @@ const GRADES: { grade: Grade; label: string; color: string; fg: string }[] = [
   { grade: Rating.Again, label: 'نسيت', color: Palette.coral, fg: Palette.ink },
   { grade: Rating.Hard, label: 'صعب', color: Palette.orange, fg: Palette.ink },
   { grade: Rating.Good, label: 'تمام', color: Palette.lime, fg: Palette.ink },
-  { grade: Rating.Easy, label: 'سهل', color: Palette.purple, fg: Palette.white },
+  { grade: Rating.Easy, label: 'سهل', color: Palette.sky, fg: Palette.ink },
 ];
 
 function GradeButtons({ word, suggested, onGrade }: { word: SavedWord; suggested: Grade | null; onGrade: (g: Grade) => void }) {
@@ -328,6 +330,7 @@ function GradeButtons({ word, suggested, onGrade }: { word: SavedWord; suggested
         {GRADES.map((g) => (
           <View key={g.grade} style={{ flex: 1 }}>
             <Button
+              variant="accent"
               title={g.label}
               onPress={() => onGrade(g.grade)}
               style={[
@@ -360,13 +363,13 @@ const exerciseFg: Record<Exercise, string> = {
 };
 
 const styles = StyleSheet.create({
-  h1: { fontSize: 26, fontWeight: '800' },
+  h1: { fontSize: 26, fontWeight: '600' },
   muted: { color: Colors.muted, fontSize: 14 },
   mutedSmall: { color: Colors.muted, fontSize: 13 },
   tag: { alignSelf: 'flex-end', backgroundColor: 'rgba(0,0,0,0.18)', borderRadius: Radius.pill, paddingHorizontal: 12, paddingVertical: 3 },
   tagText: { fontSize: 13, fontWeight: '700', color: Palette.ink },
-  word: { fontSize: 40, lineHeight: 50, fontWeight: '900' },
-  prompt: { fontSize: 24, lineHeight: 38, fontWeight: '800', marginTop: Spacing.md },
+  word: { fontSize: 40, lineHeight: 50, fontWeight: '700' },
+  prompt: { fontSize: 24, lineHeight: 38, fontWeight: '600', marginTop: Spacing.md },
   hint: { fontSize: 15, opacity: 0.8 },
   input: {
     backgroundColor: Palette.surface,
@@ -380,12 +383,12 @@ const styles = StyleSheet.create({
     writingDirection: 'ltr',
   },
   feedback: { backgroundColor: Palette.surface, borderRadius: Radius.md, padding: Spacing.lg, gap: Spacing.sm },
-  fbTitle: { fontSize: 17, fontWeight: '800' },
+  fbTitle: { fontSize: 17, fontWeight: '600' },
   diffLine: { fontSize: 22, lineHeight: 34, textAlign: 'left', writingDirection: 'ltr', color: Colors.text },
   diffOk: { color: Palette.lime },
-  diffMissing: { color: Palette.ink, backgroundColor: Palette.coral, fontWeight: '800' },
+  diffMissing: { color: Palette.ink, backgroundColor: Palette.coral, fontWeight: '600' },
   diffWrong: { color: Palette.coral, textDecorationLine: 'line-through' },
-  backWord: { fontSize: 28, fontWeight: '900' },
+  backWord: { fontSize: 28, fontWeight: '700' },
   backTr: { fontSize: 20, fontWeight: '700', color: Palette.yellow },
   sentenceBox: { backgroundColor: Palette.surface2, borderRadius: Radius.md, padding: Spacing.md, gap: 4 },
   sentence: { fontSize: 16, lineHeight: 26, flex: 1 },

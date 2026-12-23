@@ -1,11 +1,13 @@
-import { Link, router } from 'expo-router';
+import { router } from 'expo-router';
 import { useMemo, useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { StyleSheet } from 'react-native';
 
-import { AText, Button, Chip, EText, Heading, LevelBadge, Row, Screen } from '@/components/ui';
+import { LevelFilter } from '@/components/level-filter';
+import { AText, Button, Heading, LevelBadge, ListGroup, ListRow, Row, Screen } from '@/components/ui';
+import { categoryStyle } from '@/constants/categories';
 import { CATEGORIES, READING_TEXTS } from '@/content/reading-texts';
-import { Colors, LevelColors, Palette, Radius, Spacing } from '@/constants/theme';
-import { LEVELS, type Level } from '@/lib/placement';
+import { Colors } from '@/constants/theme';
+import type { Level } from '@/lib/placement';
 import { useAppState } from '@/lib/store';
 
 export default function ReadingList() {
@@ -20,75 +22,43 @@ export default function ReadingList() {
 
   return (
     <Screen withNav>
-      <Row style={{ justifyContent: 'space-between', alignItems: 'flex-end' }}>
-        <Heading sub={userLevel ? `مستواك ${userLevel}` : 'نصوص حسب المستوى'}>القراءة</Heading>
-        <Row style={{ gap: Spacing.sm }}>
-          <Button small variant="secondary" title="VOA" onPress={() => router.push('/reading/voa')} />
-          <Button small title="+ الصق نصك" onPress={() => router.push('/reading/paste')} />
-        </Row>
+      <Heading sub={userLevel ? `مستواك ${userLevel}` : 'نصوص حسب المستوى'}>القراءة</Heading>
+      <Row style={{ flexWrap: 'nowrap' }}>
+        <Button small variant="secondary" icon="clipboard-paste" title="الصق نصك" onPress={() => router.push('/reading/paste')} style={{ flex: 1 }} />
+        <Button small variant="secondary" icon="newspaper" title="مقال من VOA" onPress={() => router.push('/reading/voa')} style={{ flex: 1 }} />
       </Row>
 
-      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chips}>
-        <Chip label="الكل" selected={level === 'all'} onPress={() => setLevel('all')} />
-        {LEVELS.map((l) => (
-          <Chip key={l} label={l === userLevel ? `${l} ★` : l} selected={level === l} onPress={() => setLevel(l)} />
-        ))}
-      </ScrollView>
+      <LevelFilter value={level} onChange={setLevel} mine={userLevel} />
 
       {texts.length === 0 ? (
         <AText style={styles.muted}>ما فيه نصوص لهذا المستوى بعد. جرّب مستوى ثاني أو الصق نصك.</AText>
       ) : null}
 
-      {texts.map((t) => {
-        const c = t.category === 'mine' || t.category === 'voa' ? { bg: Palette.surface2, fg: Palette.white } : LevelColors[t.level];
-        return (
-          <Link key={t.id} href={{ pathname: '/reading/[id]', params: { id: t.id } }} asChild>
-            <Pressable>
-              <View style={[styles.item, { backgroundColor: c.bg }]}>
-                <Row style={{ justifyContent: 'space-between' }}>
-                  <View style={styles.pill}>
-                    <AText style={[styles.pillText, { color: c.fg }]}>{CATEGORIES[t.category] ?? t.category}</AText>
-                  </View>
-                  <LevelBadge level={t.level} inverted />
-                </Row>
-                <AText style={[styles.titleAr, { color: c.fg }]}>{t.titleAr}</AText>
-                <EText style={[styles.titleEn, { color: c.fg }]}>{t.title}</EText>
-                <View style={styles.footer}>
-                  <AText style={styles.footerText}>{t.paragraphs.reduce((n, p) => n + p.length, 0)} جمل</AText>
-                  <AText style={styles.footerCta}>اقرأ ←</AText>
-                </View>
-              </View>
-            </Pressable>
-          </Link>
-        );
-      })}
+      {texts.length ? (
+        <ListGroup>
+          {texts.map((t, i) => {
+            const c = categoryStyle(t.category);
+            const count = t.paragraphs.reduce((n, p) => n + p.length, 0);
+            return (
+              <ListRow
+                key={t.id}
+                first={i === 0}
+                icon={c.icon}
+                color={c.color}
+                title={t.titleAr}
+                subEn={t.title === t.titleAr ? undefined : t.title}
+                meta={`${CATEGORIES[t.category] ?? t.category}، ${count} جمل`}
+                trailing={level === 'all' ? <LevelBadge level={t.level} /> : null}
+                href={{ pathname: '/reading/[id]', params: { id: t.id } }}
+              />
+            );
+          })}
+        </ListGroup>
+      ) : null}
     </Screen>
   );
 }
 
 const styles = StyleSheet.create({
   muted: { color: Colors.muted, fontSize: 14 },
-  chips: { flexDirection: 'row-reverse', gap: Spacing.sm, paddingVertical: 2, flexGrow: 1 },
-  item: { borderRadius: Radius.lg, padding: Spacing.lg, gap: 2 },
-  pill: {
-    backgroundColor: 'rgba(0,0,0,0.14)',
-    borderRadius: Radius.pill,
-    paddingHorizontal: 12,
-    paddingVertical: 2,
-  },
-  pillText: { fontSize: 12, color: Palette.ink, fontWeight: '600' },
-  titleAr: { fontSize: 22, fontWeight: '800', marginTop: Spacing.sm },
-  titleEn: { fontSize: 15, opacity: 0.8 },
-  footer: {
-    marginTop: Spacing.md,
-    backgroundColor: Palette.white,
-    borderRadius: Radius.pill,
-    paddingHorizontal: Spacing.lg,
-    paddingVertical: Spacing.sm,
-    flexDirection: 'row-reverse',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-  },
-  footerText: { color: Palette.ink, fontSize: 13 },
-  footerCta: { color: Palette.ink, fontWeight: '800', fontSize: 14 },
 });

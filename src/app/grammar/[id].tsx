@@ -2,12 +2,12 @@ import { Stack, useLocalSearchParams } from 'expo-router';
 import { useCallback } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
+import { Icon } from '@/components/icon';
 import { Quiz } from '@/components/quiz';
-import { AText, Card, EText, LevelBadge, Row, Screen } from '@/components/ui';
+import { AText, Card, CardTitle, EText, Mark, Row, Screen, TitleRow } from '@/components/ui';
 import { GRAMMAR } from '@/content/grammar';
 import {
   Colors,
-  LevelColors,
   Palette,
   Radius,
   Spacing,
@@ -32,21 +32,14 @@ export default function GrammarLesson() {
       </Screen>
     );
   }
-  const c = LevelColors[lesson.level];
 
   return (
     <Screen>
       <Stack.Screen options={{ title: lesson.titleAr }} />
-      <View style={[styles.hero, { backgroundColor: c.bg }]}>
-        <LevelBadge level={lesson.level} inverted />
-        <AText style={[styles.heroTitle, { color: c.fg }]}>
-          {lesson.titleAr}
-        </AText>
-        <EText style={{ color: c.fg, opacity: 0.8 }}>{lesson.title}</EText>
-      </View>
+      <TitleRow title={lesson.title} level={lesson.level} />
 
       <Card>
-        <AText style={styles.section}>💡 الفكرة</AText>
+        <CardTitle icon="lightbulb" color={Palette.yellow}>الفكرة</CardTitle>
         {lesson.explain.map((e, i) => (
           <AText key={i} style={styles.body}>
             {e}
@@ -55,7 +48,7 @@ export default function GrammarLesson() {
       </Card>
 
       <Card>
-        <AText style={styles.section}>🧩 التركيب</AText>
+        <CardTitle icon="puzzle" color={Palette.sky}>التركيب</CardTitle>
         {lesson.form.map(([label, pattern], i) => (
           <View key={i} style={styles.formRow}>
             <AText style={styles.formLabel}>{label}</AText>
@@ -65,11 +58,12 @@ export default function GrammarLesson() {
       </Card>
 
       <Card>
-        <AText style={styles.section}>📝 أمثلة</AText>
+        <CardTitle icon="notebook-pen" color={Palette.lime}>أمثلة</CardTitle>
         {lesson.examples.map((ex, i) => (
           <Pressable
             key={i}
             onPress={() => speak(ex.en)}
+            accessibilityRole="button"
             style={styles.example}
           >
             <Row
@@ -79,7 +73,7 @@ export default function GrammarLesson() {
                 gap: Spacing.sm,
               }}
             >
-              <AText style={styles.speaker}>🔊</AText>
+              <Icon name="volume-2" size={18} color={Colors.muted} />
               <View style={{ flex: 1 }}>
                 <EText style={styles.exEn}>{ex.en}</EText>
                 <AText style={styles.exAr}>{ex.ar}</AText>
@@ -90,12 +84,12 @@ export default function GrammarLesson() {
       </Card>
 
       {lesson.mistakes.length ? (
-        <Card color={Palette.surface}>
-          <AText style={styles.section}>⚠️ أخطاء شائعة</AText>
+        <Card>
+          <CardTitle icon="triangle-alert" color={Palette.coral}>أخطاء شائعة</CardTitle>
           {lesson.mistakes.map((m, i) => (
             <View key={i} style={{ gap: 2, marginTop: Spacing.xs }}>
-              <EText style={styles.wrong}>✗ {m.wrong}</EText>
-              <EText style={styles.right}>✓ {m.right}</EText>
+              <Mark ok={false} text={m.wrong} />
+              <Mark ok text={m.right} />
               <AText style={styles.note}>{m.note}</AText>
             </View>
           ))}
@@ -113,15 +107,7 @@ export default function GrammarLesson() {
 }
 
 const styles = StyleSheet.create({
-  hero: {
-    borderRadius: Radius.lg,
-    padding: Spacing.xl,
-    gap: 4,
-    alignItems: 'flex-end',
-  },
-  heroTitle: { fontSize: 24, fontWeight: '800', marginTop: Spacing.sm },
-  section: { fontSize: 18, fontWeight: '800' },
-  body: { fontSize: 16, lineHeight: 26 },
+  body: { fontSize: 16, lineHeight: 28, color: Colors.body },
   formRow: {
     backgroundColor: Palette.surface2,
     borderRadius: Radius.md,
@@ -135,10 +121,7 @@ const styles = StyleSheet.create({
     borderRadius: Radius.md,
     padding: Spacing.md,
   },
-  speaker: { fontSize: 18 },
   exEn: { fontSize: 16, fontWeight: '600' },
   exAr: { fontSize: 14, color: Colors.muted },
-  wrong: { color: Palette.coral, textDecorationLine: 'line-through' },
-  right: { color: Palette.lime, fontWeight: '700' },
   note: { fontSize: 14, color: Colors.muted },
 });

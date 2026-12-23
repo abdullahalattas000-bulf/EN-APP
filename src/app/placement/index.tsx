@@ -2,7 +2,7 @@ import { router } from 'expo-router';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Pressable, StyleSheet, View, type ScrollViewInstance } from 'react-native';
 
-import { AText, Button, Card, EText, LevelBadge, Row, Screen } from '@/components/ui';
+import { AText, Button, Card, EText, IconTile, LevelBadge, Mark, ProgressBar, Row, Screen } from '@/components/ui';
 import { PLACEMENT_QUESTIONS } from '@/content/placement-questions';
 import { Colors, Palette, Radius, Spacing } from '@/constants/theme';
 import {
@@ -84,8 +84,11 @@ export default function PlacementScreen() {
   if (phase === 'intro') {
     return (
       <Screen scrollRef={scrollRef}>
-        <Card color={Palette.yellow} style={{ padding: Spacing.xl }}>
-          <AText style={[styles.h1, styles.ink]}>اختبار تحديد المستوى</AText>
+        <Card style={{ padding: Spacing.xl, gap: Spacing.md }}>
+          <View style={{ alignSelf: 'flex-end' }}>
+            <IconTile icon="target" color={Palette.lavender} size={56} />
+          </View>
+          <AText style={styles.h1}>اختبار تحديد المستوى</AText>
           <AText style={styles.ink}>
             {TEST_LENGTH} سؤال في القواعد والمفردات والقراءة والاستماع. الاختبار تكيّفي: إذا جاوبت صح تصعب الأسئلة،
             وإذا غلطت تسهل، مثل اختبارات EF SET و British Council.
@@ -93,8 +96,8 @@ export default function PlacementScreen() {
           <AText style={styles.ink}>
             في الآخر تطلع لك درجتك من 100 ومستواك من A1 إلى C2، ويصير هو المستوى المقترح لك. ياخذ تقريبًا 10 دقايق.
           </AText>
-          <AText style={[styles.ink, { opacity: 0.7, fontSize: 14 }]}>لا تستخدم الترجمة ولا تخمّن كثير، عشان تطلع النتيجة دقيقة. أسئلة الاستماع تحتاج صوت.</AText>
-          <Button variant="dark" title="ابدأ" onPress={start} style={{ marginTop: Spacing.sm }} />
+          <AText style={styles.muted}>لا تستخدم الترجمة ولا تخمّن كثير، عشان تطلع النتيجة دقيقة. أسئلة الاستماع تحتاج صوت.</AText>
+          <Button title="ابدأ الاختبار" onPress={start} style={{ marginTop: Spacing.sm }} />
         </Card>
       </Screen>
     );
@@ -104,7 +107,7 @@ export default function PlacementScreen() {
     return (
       <Screen scrollRef={scrollRef}>
         <Card color={Palette.purple} style={{ alignItems: 'center', padding: Spacing.xl }}>
-          <AText style={{ color: '#E4DBFF' }}>مستواك</AText>
+          <AText style={{ color: Colors.onPrimarySoft }}>مستواك</AText>
           <EText style={styles.bigLevel}>{result.level}</EText>
           <AText style={[styles.h2, { color: Palette.white }]}>{LEVEL_AR[result.level]}</AText>
           <AText style={[styles.score, { color: Palette.white }]}>الدرجة: {result.score} / 100</AText>
@@ -132,10 +135,10 @@ export default function PlacementScreen() {
             {mistakes.map(({ question: q, picked: p }) => (
               <View key={q.id} style={styles.mistake}>
                 {q.passage ? <EText style={styles.mistakePassage} numberOfLines={3}>{q.passage}</EText> : null}
-                {q.audio ? <EText style={styles.mistakePassage}>🔊 {q.audio}</EText> : null}
+                {q.audio ? <EText style={styles.mistakePassage}>{q.audio}</EText> : null}
                 <EText style={styles.mistakePrompt}>{q.prompt}</EText>
-                <EText style={styles.wrong}>✗ {p}</EText>
-                <EText style={styles.right}>✓ {q.options[0]}</EText>
+                <Mark ok={false} text={p} />
+                <Mark ok text={q.options[0]} />
               </View>
             ))}
           </Card>
@@ -161,9 +164,7 @@ export default function PlacementScreen() {
         </AText>
         <AText style={styles.muted}>{SKILL_AR[question.skill]}</AText>
       </Row>
-      <View style={styles.progress}>
-        <View style={[styles.progressFill, { width: `${((n - 1) / TEST_LENGTH) * 100}%` }]} />
-      </View>
+      <ProgressBar value={(n - 1) / TEST_LENGTH} color={Palette.lime} />
 
       <Card>
         {question.passage ? (
@@ -173,7 +174,7 @@ export default function PlacementScreen() {
         ) : null}
         {question.audio ? (
           <Row>
-            <Button variant="light" title="🔊 اسمع" onPress={() => speak(question.audio!, { rate: 0.9 })} />
+            <Button variant="light" icon="volume-2" title="اسمع" onPress={() => speak(question.audio!, { rate: 0.9 })} />
             <Button variant="ghost" small title="أبطأ" onPress={() => speak(question.audio!, { rate: 0.7 })} />
           </Row>
         ) : null}
@@ -203,7 +204,7 @@ function LevelScale({ current }: { current: string }) {
         l === current ? (
           <LevelBadge key={l} level={l} inverted />
         ) : (
-          <EText key={l} style={{ color: '#CFC3FF', fontSize: 14, paddingHorizontal: 6 }}>
+          <EText key={l} style={{ color: Colors.onPrimarySoft, fontSize: 14, paddingHorizontal: 6 }}>
             {l}
           </EText>
         ),
@@ -216,17 +217,15 @@ const styles = StyleSheet.create({
   h1: { fontSize: 22, fontWeight: '700' },
   h2: { fontSize: 18, fontWeight: '700' },
   muted: { color: Colors.muted, fontSize: 14 },
-  bigLevel: { fontSize: 72, lineHeight: 84, fontWeight: '900', color: Palette.white, textAlign: 'center' },
-  ink: { color: Palette.ink },
+  bigLevel: { fontSize: 72, lineHeight: 84, fontWeight: '700', color: Palette.white, textAlign: 'center' },
+  ink: { color: Colors.body },
   score: { fontSize: 18 },
-  progress: { height: 8, backgroundColor: Colors.border, borderRadius: 4, overflow: 'hidden', transform: [{ scaleX: -1 }] },
-  progressFill: { height: 8, backgroundColor: Palette.lime, borderRadius: 4 },
   passage: { backgroundColor: Palette.surface2, borderRadius: Radius.md, padding: Spacing.md },
   prompt: { fontSize: 20, fontWeight: '600', marginVertical: Spacing.sm },
   option: {
     borderWidth: 1.5,
     borderColor: Palette.surface2,
-    borderRadius: Radius.pill,
+    borderRadius: Radius.md,
     paddingVertical: Spacing.md,
     paddingHorizontal: Spacing.xl,
     backgroundColor: Palette.surface2,
@@ -236,6 +235,4 @@ const styles = StyleSheet.create({
   mistake: { backgroundColor: Palette.surface2, borderRadius: Radius.md, padding: Spacing.md, gap: 2 },
   mistakePassage: { fontSize: 14, lineHeight: 22, color: Colors.muted },
   mistakePrompt: { fontSize: 16, lineHeight: 24, fontWeight: '600' },
-  wrong: { fontSize: 15, lineHeight: 24, color: Palette.coral },
-  right: { fontSize: 15, lineHeight: 24, color: Palette.lime },
 });

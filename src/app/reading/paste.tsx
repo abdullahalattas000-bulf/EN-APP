@@ -37,12 +37,13 @@ export default function PasteText() {
       <AText style={styles.muted}>
         الصق أي نص إنقليزي (مقال، خبر، إيميل…) ويصير درس قراءة فيه ترجمة الكلمات والجمل وإضافتها لقوائمك.
       </AText>
-      <TextInput value={title} onChangeText={setTitle} placeholder="العنوان (اختياري)" style={styles.input} />
+      <TextInput value={title} onChangeText={setTitle} placeholder="العنوان (اختياري)" placeholderTextColor={Colors.muted} style={styles.input} />
       <TextInput
         value={body}
         onChangeText={setBody}
         placeholder="Paste your English text here..."
-        style={[styles.input, styles.body]}
+       placeholderTextColor={Colors.muted}
+       style={[styles.input, styles.body]}
         multiline
         textAlignVertical="top"
       />

@@ -18,7 +18,7 @@ try {
 
 const head = `
     <link rel="manifest" href="${base}/manifest.webmanifest" />
-    <meta name="theme-color" content="#0E0E10" />
+    <meta name="theme-color" content="#14121D" />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-title" content="EN APP" />
