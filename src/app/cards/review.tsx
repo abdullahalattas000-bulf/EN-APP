@@ -53,7 +53,7 @@ export default function Review() {
     (async () => {
       for (const id of queue) {
         const w = getState().words.find((x) => x.id === id);
-        if (cancelled || !w || w.sentenceAr) continue;
+        if (cancelled || !w || !w.sentence.trim() || w.sentenceAr) continue;
         try {
           setSentenceAr(w.id, await translate(w.sentence, 'sentence'));
         } catch {
@@ -247,7 +247,9 @@ function CardView({
               <EText style={styles.backWord}>{word.word}</EText>
             </Row>
             <AText style={styles.backTr}>{word.translation}</AText>
-            <SentenceBox en={word.sentence} ar={word.sentenceAr} label="الجملة اللي لقيتها فيها" />
+            {word.sentence.trim() ? (
+              <SentenceBox en={word.sentence} ar={word.sentenceAr} label="الجملة اللي لقيتها فيها" />
+            ) : null}
             {examples.map((e) => (
               <SentenceBox key={e.en} en={e.en} ar={e.ar} label="مثال ثاني" />
             ))}

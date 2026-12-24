@@ -12,3 +12,4 @@
 | **T6** | بناء طبقة المزامنة السحابية مع Supabase (Auth + Sync + واجهة الإعدادات + `supabase/schema.sql` مع RLS، مع استثناء `apiKey` من المزامنة) | Agent C | Done | `src/lib/supabase.ts`, `src/lib/sync.ts`, `src/components/sync-card.tsx`, `src/app/settings.tsx`, `supabase/schema.sql`, `.github/workflows/deploy-web.yml`, `tests/sync.test.ts` |
 | **T7** | مراجعة كود الوكلاء، تشغيل الاختبارات (`npm test`, `npm run typecheck`)، واختبار بناء الويب (`build:web`) | Storz | Done | `tests/backup.test.ts`, `tests/sync.test.ts` |
 | **T8** | تحديث `TASKS.md` ورفع ودمج التعديلات في `main` | Storz | Done | `TASKS.md`, `main` |
+| **T9** | إتاحة إضافة كلمات خاصة يدويًا داخل شاشة «قوائمي» (مع ترجمة تلقائية وجملة اختيارية وحماية الفلاش كاردز) | Storz | Done | `src/app/lists/index.tsx`, `src/app/cards/review.tsx` |
